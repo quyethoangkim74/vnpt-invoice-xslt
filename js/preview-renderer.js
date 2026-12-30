@@ -105,11 +105,14 @@ window.VNPTStudio = window.VNPTStudio || {};
 
   function mapPaymentMethod(code) {
     if (!code) return '&nbsp;';
-    if (code === '1') return 'Thanh toán tiền mặt';
-    if (code === '2') return 'Thanh toán chuyển khoản';
-    if (code === '3') return 'Thanh toán tiền mặt hoặc Chuyển khoản';
+    if (code === '1' || code === 'TM') return 'Thanh toán tiền mặt';
+    if (code === '2' || code === 'CK') return 'Thanh toán chuyển khoản';
+    if (code === '3' || code === 'TM, CK') return 'Thanh toán tiền mặt hoặc Chuyển khoản';
     if (code === '4') return 'Hình thức DTCN';
     if (code === '5') return 'Không tính tiền';
+    if (code === 'HDDT') return 'Hình thức HDDT';
+    if (code === 'TTD') return 'Thanh toán thẻ tín dụng';
+    if (code === 'BT') return 'Thanh toán bù trừ';
     if (code === '9') return 'Hình thức khác';
     return escHtml(code);
   }
@@ -290,6 +293,13 @@ window.VNPTStudio = window.VNPTStudio || {};
     var hasHeaderVietQr = !paper.isThermal && !!cfg.showVietQr && cfg.vietQrPosition === 'header_right';
     var headerVietQrHtml = hasHeaderVietQr ? buildVietQrHtmlPreview('BTN-qrcode-header') : '';
 
+    function fmtIsoDateVi(iso) {
+      if (!iso || iso.substring(0, 4) === '1957' || iso.length < 10) {
+        return 'ngày ...... tháng ...... năm ......';
+      }
+      return 'ngày <b>' + escHtml(iso.substring(8, 10)) + '</b> tháng <b>' + escHtml(iso.substring(5, 7)) + '</b> năm <b>20' + escHtml(iso.substring(2, 4)) + '</b>';
+    }
+
     var headerHtml = '';
     if (paper.isThermal) {
       headerHtml = '<div class="BTN-header BTN-header-k80">'
@@ -302,19 +312,42 @@ window.VNPTStudio = window.VNPTStudio || {};
         + '<div class="BTN-k80-serial">Ký hiệu: <b id="BTN-SerialNo">' + escHtml(serial) + '</b> — Số: <b class="BTN-invoice-no">' + escHtml(shdon) + '</b></div>'
         + '</div>';
     } else {
-      function sellerSnippet(id) {
-        if (id === 'company') return { visible: true, html: '<div id="BTN-ComName" class="BTN-text BTN-company">' + escHtml(sellerName) + '</div>' };
-        if (id === 'mst') return { visible: true, html: '<span class="BTN-label">' + lbl('Mã số thuế', 'Tax code', b) + ':</span> <span id="BTN-ComTaxCode" class="BTN-text BTN-tax-code">' + escHtml(sellerMst) + '</span>' };
-        if (id === 'address') return { visible: true, html: '<span class="BTN-label">' + lbl('Địa chỉ', 'Address', b) + ':</span> <span id="BTN-ComAddress" class="BTN-text">' + escHtml(sellerAddr) + '</span>' };
-        if (id === 'phone') return { visible: true, html: '<span class="BTN-label">' + lbl('Điện thoại', 'Tel', b) + ':</span> <span id="BTN-ComPhone" class="BTN-text">' + (sellerPhone ? escHtml(sellerPhone) : '&nbsp;') + '</span>' };
-        if (id === 'fax') return { visible: !!sellerFax, html: '<span class="BTN-label">Fax:</span> <span id="BTN-ComFax" class="BTN-text">' + escHtml(sellerFax) + '</span>' };
-        if (id === 'email') return { visible: !!sellerEmail, html: '<span class="BTN-label">Email:</span> <span class="BTN-text">' + escHtml(sellerEmail) + '</span>' };
-        if (id === 'website') return { visible: !!sellerWeb, html: '<span class="BTN-label">Website:</span> <span class="BTN-text">' + escHtml(sellerWeb) + '</span>' };
-        if (id === 'bank') return { visible: !!sellerStk, html: '<span class="BTN-label">' + lbl('Số tài khoản', 'Account No', b) + ':</span> <span class="BTN-text">' + escHtml(sellerStk) + (sellerBank ? ' - ' + escHtml(sellerBank) : '') + '</span>' };
-        return null;
+      var sellerRowsHtml = '';
+      if (invMeta.isTsc) {
+        var sellerMdv = getDeepText(nban, 'MDVQHNSach');
+        var sellerCode = sellerMst || sellerMdv || '';
+        var sqdinh = getDeepText(nban, 'SQDinh');
+        var nqdinh = getText(nban, 'NQDinh');
+        var cqbh = getDeepText(nban, 'CQBHQDinh');
+        var htban = getDeepText(nban, 'HTBan');
+        sellerRowsHtml = ''
+          + '<div class="BTN-row"><span class="BTN-label">' + lbl('Đơn vị bán tài sản nhà nước', 'Public asset seller', b) + ':</span> <span id="BTN-ComName" class="BTN-text BTN-company" style="font-size:108%;">' + escHtml(sellerName) + '</span></div>'
+          + '<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+          + '<td class="BTN-pair-cell BTN-pair-left" style="width:54%;"><span class="BTN-label">' + lbl('MST/MSĐVCQHVNS', 'Tax/Budget code', b) + ':</span> <span id="BTN-ComTaxCode" class="BTN-text BTN-tax-code">' + (sellerCode ? escHtml(sellerCode) : '&nbsp;') + '</span></td>'
+          + '<td class="BTN-pair-cell BTN-pair-right" style="width:46%;"><span class="BTN-label">' + lbl('Điện thoại', 'Tel', b) + ':</span> <span id="BTN-ComPhone" class="BTN-text">' + (sellerPhone ? escHtml(sellerPhone) : '&nbsp;') + '</span></td>'
+          + '</tr></table>'
+          + '<div class="BTN-row"><span class="BTN-label">' + lbl('Địa chỉ', 'Address', b) + ':</span> <span id="BTN-ComAddress" class="BTN-text">' + escHtml(sellerAddr) + '</span></div>'
+          + '<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+          + '<td class="BTN-pair-cell BTN-pair-left" style="width:46%;"><span class="BTN-label">' + lbl('Số tài khoản', 'Account No', b) + ':</span> <span class="BTN-text">' + (sellerStk ? escHtml(sellerStk) : '&nbsp;') + '</span></td>'
+          + '<td class="BTN-pair-cell BTN-pair-right" style="width:54%;"><span class="BTN-label">' + lbl('Ngân hàng', 'Bank', b) + ':</span> <span class="BTN-text">' + (sellerBank ? escHtml(sellerBank) : '&nbsp;') + '</span></td>'
+          + '</tr></table>'
+          + '<div class="BTN-row"><span class="BTN-label">' + lbl('Bán theo Quyết định số', 'Decision No', b) + ':</span> <span class="BTN-text"><b>' + (sqdinh ? escHtml(sqdinh) : '.........') + '</b> ' + fmtIsoDateVi(nqdinh) + ' của <b>' + (cqbh ? escHtml(cqbh) : '..................') + '</b></span></div>'
+          + '<div class="BTN-row"><span class="BTN-label">' + lbl('Hình thức bán', 'Sale method', b) + ':</span> <span class="BTN-text">' + (htban ? escHtml(htban) : '&nbsp;') + '</span></div>';
+      } else {
+        function sellerSnippet(id) {
+          if (id === 'company') return { visible: true, html: '<div id="BTN-ComName" class="BTN-text BTN-company">' + escHtml(sellerName) + '</div>' };
+          if (id === 'mst') return { visible: true, html: '<span class="BTN-label">' + lbl('Mã số thuế', 'Tax code', b) + ':</span> <span id="BTN-ComTaxCode" class="BTN-text BTN-tax-code">' + escHtml(sellerMst) + '</span>' };
+          if (id === 'address') return { visible: true, html: '<span class="BTN-label">' + lbl('Địa chỉ', 'Address', b) + ':</span> <span id="BTN-ComAddress" class="BTN-text">' + escHtml(sellerAddr) + '</span>' };
+          if (id === 'phone') return { visible: true, html: '<span class="BTN-label">' + lbl('Điện thoại', 'Tel', b) + ':</span> <span id="BTN-ComPhone" class="BTN-text">' + (sellerPhone ? escHtml(sellerPhone) : '&nbsp;') + '</span>' };
+          if (id === 'fax') return { visible: !!sellerFax, html: '<span class="BTN-label">Fax:</span> <span id="BTN-ComFax" class="BTN-text">' + escHtml(sellerFax) + '</span>' };
+          if (id === 'email') return { visible: !!sellerEmail, html: '<span class="BTN-label">Email:</span> <span class="BTN-text">' + escHtml(sellerEmail) + '</span>' };
+          if (id === 'website') return { visible: !!sellerWeb, html: '<span class="BTN-label">Website:</span> <span class="BTN-text">' + escHtml(sellerWeb) + '</span>' };
+          if (id === 'bank') return { visible: !!sellerStk, html: '<span class="BTN-label">' + lbl('Số tài khoản', 'Account No', b) + ':</span> <span class="BTN-text">' + escHtml(sellerStk) + (sellerBank ? ' - ' + escHtml(sellerBank) : '') + '</span>' };
+          return null;
+        }
+        var sellerRows = ns.groupFieldsIntoRows(layoutFields.sellerFields, true, false);
+        sellerRowsHtml = renderFieldRowsPreview(sellerRows, sellerSnippet);
       }
-      var sellerRows = ns.groupFieldsIntoRows(layoutFields.sellerFields, true, false);
-      var sellerRowsHtml = renderFieldRowsPreview(sellerRows, sellerSnippet);
 
       if (cfg.headerLayout === 'compact_one_tier') {
         headerHtml = '<div class="BTN-header BTN-header-compact">'
@@ -371,6 +404,24 @@ window.VNPTStudio = window.VNPTStudio || {};
         buyerHtml += '<div class="BTN-row"><div class="BTN-label">' + lbl('Xuất tại kho', 'Export warehouse', b) + ':</div><div class="BTN-text">' + escHtml(getText(nban, 'DChiKXuat')) + '</div></div>';
         buyerHtml += '<div class="BTN-row"><div class="BTN-label">' + lbl('Nhập tại kho đại lý', 'Agent warehouse', b) + ':</div><div class="BTN-text">' + escHtml(getText(nban, 'DChiKNhap')) + '</div></div>';
       }
+    } else if (invMeta.isTsc) {
+      var buyerCodeTsc = buyerMst || buyerMdv || '';
+      var ddvch = getDeepText(nmua, 'DDVCHDen');
+      var tgTu = getText(nmua, 'TGVCHDTu');
+      var tgDen = getText(nmua, 'TGVCHDDen');
+      buyerHtml += '<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+        + '<td class="BTN-pair-cell BTN-pair-left" style="width:54%;"><span class="BTN-label">' + lbl('Người mua tài sản nhà nước', 'Asset buyer', b) + ':</span> <span class="BTN-text" style="font-weight:bold;text-transform:uppercase;">' + (buyerFull ? escHtml(buyerFull) : '&nbsp;') + '</span></td>'
+        + '<td class="BTN-pair-cell BTN-pair-right" style="width:46%;"><span class="BTN-label">' + lbl('MST/MSĐVCQHVNS', 'Tax/Budget code', b) + ':</span> <span class="BTN-text BTN-buyer-mst">' + (buyerCodeTsc ? escHtml(buyerCodeTsc) : '&nbsp;') + '</span></td>'
+        + '</tr></table>';
+      buyerHtml += '<div class="BTN-row"><span class="BTN-label">' + lbl('Đơn vị', 'Organization', b) + ':</span> <span class="BTN-text BTN-buyer-company">' + (buyerComp ? escHtml(buyerComp) : '&nbsp;') + '</span></div>';
+      buyerHtml += '<div class="BTN-row"><span class="BTN-label">' + lbl('Địa chỉ', 'Address', b) + ':</span> <span class="BTN-text">' + (buyerAddr ? escHtml(buyerAddr) : '&nbsp;') + '</span></div>';
+      buyerHtml += '<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+        + '<td class="BTN-pair-cell BTN-pair-left" style="width:46%;"><span class="BTN-label">' + lbl('Số tài khoản', 'Account No', b) + ':</span> <span class="BTN-text">' + (buyerStk ? escHtml(buyerStk) : '&nbsp;') + '</span></td>'
+        + '<td class="BTN-pair-cell BTN-pair-right" style="width:54%;"><span class="BTN-label">' + lbl('Ngân hàng', 'Bank', b) + ':</span> <span class="BTN-text">' + (buyerBank ? escHtml(buyerBank) : '&nbsp;') + '</span></td>'
+        + '</tr></table>';
+      buyerHtml += '<div class="BTN-row"><span class="BTN-label">' + lbl('Hình thức thanh toán', 'Payment method', b) + ':</span> <span class="BTN-text">' + mapPaymentMethod(httt) + '</span></div>';
+      buyerHtml += '<div class="BTN-row"><span class="BTN-label">' + lbl('Địa điểm vận chuyển hàng đến (*)', 'Delivery destination (*)', b) + ':</span> <span class="BTN-text">' + (ddvch ? escHtml(ddvch) : '&nbsp;') + '</span></div>';
+      buyerHtml += '<div class="BTN-row"><span class="BTN-label">' + lbl('Thời gian vận chuyển (*)', 'Transport period (*)', b) + ':</span> <span class="BTN-text">Từ ' + fmtIsoDateVi(tgTu) + ' đến ' + fmtIsoDateVi(tgDen) + '</span></div>';
     } else {
       function buyerSnippet(id) {
         if (id === 'buyerName') return { visible: true, html: '<span class="BTN-label">' + lbl('Họ tên người mua hàng', 'Buyer', b) + ':</span> <span class="BTN-text">' + (buyerFull ? escHtml(buyerFull) : '&nbsp;') + '</span>' };
@@ -570,13 +621,14 @@ window.VNPTStudio = window.VNPTStudio || {};
     } else {
       var isSales = !!invMeta.isSalesInvoice;
       var isPxk = !!invMeta.isPxk;
-      var showVatRow = !isPxk && (invMeta.id === 'BAN_HANG_1' ? !!cfg.showSalesVatRow : !!invMeta.showVatSummaryRow);
+      var isTsc = !!invMeta.isTsc;
+      var showVatRow = !isPxk && !isTsc && (invMeta.id === 'BAN_HANG_1' ? !!cfg.showSalesVatRow : !!invMeta.showVatSummaryRow);
       var lastW = colInfo.cols[colInfo.cols.length - 1].w;
       var pR = paper.isThermal ? '34.000' : (lastW * 100 / colInfo.innerWidth).toFixed(3);
       var pL = (100 - parseFloat(pR)).toFixed(3);
       summaryColgroup = '<colgroup><col style="width:' + pL + '%;" /><col style="width:' + pR + '%;" /></colgroup>';
 
-      if (!isPxk) {
+      if (!isPxk && !isTsc) {
         var subVal = tgTCThue ? escHtml(fmtNum(tgTCThue, 2)) : (tgTTTBSo ? escHtml(fmtNum(tgTTTBSo, 2)) : '&nbsp;');
         summaryRows += '<tr class="BTN-line BTN-total">'
           + '<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Cộng tiền hàng', 'Sub total', b) + ':</div></td>'
@@ -606,10 +658,13 @@ window.VNPTStudio = window.VNPTStudio || {};
             + '</tr>';
         }
       }
-      var grandLbl = isPxk ? lbl('Cộng tổng giá trị hàng xuất', 'Total value', b) : lbl('Tổng cộng tiền thanh toán', 'Total payment', b);
+      var grandLbl = isPxk
+        ? lbl('Cộng tổng giá trị hàng xuất', 'Total value', b)
+        : (isTsc ? lbl('Cộng tiền bán tài sản', 'Total asset sale amount', b) : lbl('Tổng cộng tiền thanh toán', 'Total payment', b));
+      var grandVal = tgTTTBSo ? escHtml(fmtNum(tgTTTBSo, 2)) : (tgTCThue ? escHtml(fmtNum(tgTCThue, 2)) : '');
       summaryRows += '<tr class="BTN-line BTN-total BTN-grand-total">'
         + '<td class="BTN-label" style="text-align:right;padding-right:6px;"><div><b>' + grandLbl + ':</b></div></td>'
-        + '<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>' + (tgTTTBSo ? escHtml(fmtNum(tgTTTBSo, 2)) : '') + '</div></td>'
+        + '<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>' + grandVal + '</div></td>'
         + '</tr>'
         + '<tr class="BTN-line BTN-amount-word"><td colspan="2"><div>' + amtWordsHtml + '</div></td></tr>';
     }
@@ -661,15 +716,29 @@ window.VNPTStudio = window.VNPTStudio || {};
         + '</div>';
     }
 
+    var tscExtensionHtml = (invMeta.isTsc && cfg.showTscExtension !== false && !paper.isThermal)
+      ? ('<div class="BTN-tsc-ext">'
+        + '<div class="BTN-tsc-ext-title">Phần gia hạn thời gian vận chuyển (nếu có) (*):</div>'
+        + '<div class="BTN-tsc-ext-line">- Lý do gia hạn: ................................................................................................................................................</div>'
+        + '<div class="BTN-tsc-ext-line">- Thời gian gia hạn vận chuyển: Từ ngày ........ tháng ........ năm ........ đến ngày ........ tháng ........ năm ........</div>'
+        + '<div class="BTN-tsc-ext-line">- Đơn vị gia hạn: ..............................................................................................................................................</div>'
+        + '<div class="BTN-tsc-ext-note">(Các tiêu chí có dấu (*) chỉ áp dụng đối với tài sản là hàng hóa nhập khẩu bị tịch thu)</div>'
+        + '</div>')
+      : '';
+
+    var qrSrcFinal = qrUri ? (qrUri.indexOf('data:') === 0 ? qrUri : ('data:image/png;base64,' + qrUri)) : '';
     var qrHtml = cfg.showQrBox
-      ? '<div class="BTN-qr-box">' + (qrUri ? '<img src="' + escHtml(qrUri) + '" alt="QR" />' : '<span>QR Code</span>') + '</div>'
+      ? '<div class="BTN-qr-box">' + (qrSrcFinal ? '<img src="' + escHtml(qrSrcFinal) + '" alt="QR" />' : '<span>QR Code</span>') + '</div>'
       : '';
     var mccqtHtml = (cfg.hideEmptyMccqt && !mccqt)
       ? ''
       : '<p><span class="BTN-label">Mã cơ quan thuế:</span><span class="BTN-text">' + escHtml(mccqt) + '</span></p>';
+    var portalDomain = getText(hdon, 'PortalDomain');
+    var lookupUrlText = portalDomain || ('https://' + sellerMst + (cfg.lookupDomainSuffix || '-tt78.vnpt-invoice.com.vn'));
 
     var footerHtml = '<div class="BTN-footer">'
       + sigSectionHtml
+      + tscExtensionHtml
       + '<div class="BTN-note-receive-einvoice">(Cần kiểm tra, đối chiếu khi lập, giao nhận hóa đơn)</div>'
       + '<div id="BTN-link-lookup" class="BTN-look-up">'
       + lookupVietQrHtml
@@ -677,7 +746,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '<div class="BTN-look-up-text">'
       + mccqtHtml
       + '<p><span class="BTN-label">Mã nhận hóa đơn:</span><span class="BTN-text">' + escHtml(fkey) + '</span></p>'
-      + '<p><span class="BTN-label">Tra cứu tại website:</span><span class="BTN-text">https://' + escHtml(sellerMst) + escHtml(cfg.lookupDomainSuffix || '-tt78.vnpt-invoice.com.vn') + '</span></p>'
+      + '<p><span class="BTN-label">Tra cứu tại website:</span><span class="BTN-text">' + escHtml(lookupUrlText) + '</span></p>'
       + '</div></div>'
       + footerCustomNoteHtml
       + '</div>';
@@ -692,7 +761,7 @@ window.VNPTStudio = window.VNPTStudio || {};
           : 'position:absolute;left:8%;top:245px;width:84%;height:auto;z-index:25;pointer-events:none;'));
     var shdonEmpty = !rawShdon || rawShdon.replace(/0/g, '') === '';
     var nlapEmpty = !nlap || nlap.indexOf('1957') === 0;
-    var isCodedInv = (khms === '1' || khms === '2') && (khhd.charAt(0) === 'C' || khhd.charAt(1) === 'C');
+    var isCodedInv = (khms === '1' || khms === '2' || khms === '3') && (khhd.charAt(0) === 'C' || khhd.charAt(1) === 'C');
     var isDraftInvoice = shdonEmpty
       || nlapEmpty
       || (!nbanHasSig && !imgText)

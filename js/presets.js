@@ -173,6 +173,20 @@ window.VNPTStudio.INVOICE_TYPES = {
     isPxk: true,
     pxkKind: 'daily',
     showVatSummaryRow: false
+  },
+  'TSC_BAN': {
+    id: 'TSC_BAN',
+    shortTag: 'Ban_TaiSanCong',
+    label: 'Hóa đơn Bán tài sản công (08/TSC-HĐ)',
+    patternHint: 'Mẫu 3C... (NĐ 123 / TT 78) — QĐ bán, Hình thức bán, Vận chuyển',
+    defaultTitleVi: 'HÓA ĐƠN BÁN TÀI SẢN CÔNG',
+    defaultTitleEn: '(PUBLIC ASSET SALE INVOICE)',
+    isMultiVat: false,
+    isSalesInvoice: true,
+    isMtt: false,
+    isPxk: false,
+    isTsc: true,
+    showVatSummaryRow: false
   }
 };
 
@@ -594,6 +608,7 @@ window.VNPTStudio.DEFAULT_CONFIG = {
   showQrBox: false,              // Hiển thị ô mã QR chuẩn Tổng cục Thuế
   hideEmptyMccqt: false,         // Tự ẩn dòng Mã CQT khi là hóa đơn không mã
   showSalesVatRow: true,         // Cho Hóa đơn bán hàng 1 thuế
+  showTscExtension: true,        // Hiện phần "Gia hạn thời gian vận chuyển (*)" cho HĐ Bán tài sản công
   showCodeCol: false,            // Cột Mã hàng (MHHDVu)
   showDiscountCol: false,        // Cột Chiết khấu (STCKhau)
 
@@ -717,6 +732,27 @@ window.VNPTStudio.PRESETS = [
       tableBorderColor: '#78350f',
       tableHeaderBg: '#fefce8',
       tableHeaderText: '#713f12',
+      bilingual: false
+    }
+  },
+  {
+    id: 'tsc_ban_a4',
+    name: 'HĐ Bán Tài sản công — A4',
+    desc: 'Mẫu 3C (08/TSC-HĐ): QĐ bán, Hình thức bán, Vận chuyển & Gia hạn',
+    patch: {
+      invoiceType: 'TSC_BAN',
+      paperSize: 'A4_PORTRAIT',
+      headerLayout: 'compact_one_tier',
+      frameStyle: 'trong_dong',
+      tableStyle: 'full',
+      primaryColor: '#8b0000',
+      borderColor: '#991b1b',
+      tableBorderColor: '#451a1a',
+      tableHeaderBg: '#fef2f2',
+      tableHeaderText: '#8b0000',
+      boldSellerLabels: true,
+      boldBuyerLabels: true,
+      showTscExtension: true,
       bilingual: false
     }
   }

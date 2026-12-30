@@ -368,6 +368,8 @@
     $('hideEmptyMccqt').checked = !!state.hideEmptyMccqt;
     $('salesVatToggleRow').style.display = state.invoiceType === 'BAN_HANG_1' ? 'flex' : 'none';
     $('showSalesVatRow').checked = !!state.showSalesVatRow;
+    $('tscExtToggleRow').style.display = state.invoiceType === 'TSC_BAN' ? 'flex' : 'none';
+    $('showTscExtension').checked = state.showTscExtension !== false;
     $('showCodeCol').checked = !!state.showCodeCol;
     $('showDiscountCol').checked = !!state.showDiscountCol;
     $('colNameBonusPx').value = state.colNameBonusPx || 0;
@@ -581,6 +583,7 @@
     bindCheck('showQrBox', 'showQrBox');
     bindCheck('hideEmptyMccqt', 'hideEmptyMccqt');
     bindCheck('showSalesVatRow', 'showSalesVatRow');
+    bindCheck('showTscExtension', 'showTscExtension');
     bindCheck('showCodeCol', 'showCodeCol');
     bindCheck('showDiscountCol', 'showDiscountCol');
     bindCheck('showBrandLine', 'showBrandLine');

@@ -78,6 +78,17 @@ window.VNPTStudio = window.VNPTStudio || {};
         { code: 'LG04', name: 'Phụ kiện đóng gói, tem nhãn và đai kiện hàng', unit: 'Bộ', qty: 45, price: 85000, rate: 8 },
         { code: 'LG05', name: 'Cước vận chuyển tuyến TP.HCM - Bình Dương - Đồng Nai', unit: 'Chuyến', qty: 2, price: 2400000, rate: 8 }
       ]
+    },
+    {
+      id: 'public_asset',
+      label: 'Tài sản công — Thanh lý / Đấu giá (Hợp mẫu 08/TSC-HĐ)',
+      items: [
+        { code: 'TSC01', name: 'Xe ô tô chuyên dùng thanh lý Toyota Innova 7 chỗ (BKS 51A-882.19, năm SX 2014)', unit: 'Chiếc', qty: 1, price: 245000000, rate: 0 },
+        { code: 'TSC02', name: 'Hệ thống máy chủ và tủ rack thanh lý theo Quyết định phê duyệt', unit: 'Hệ thống', qty: 1, price: 32000000, rate: 0 },
+        { code: 'TSC03', name: 'Lô bàn ghế hội trường và tủ hồ sơ sắt thanh lý (40 bộ)', unit: 'Lô', qty: 1, price: 18500000, rate: 0 },
+        { code: 'TSC04', name: 'Máy photocopy công nghiệp và máy in văn phòng đã hết khấu hao', unit: 'Lô', qty: 2, price: 6500000, rate: 0 },
+        { code: 'TSC05', name: 'Thiết bị điều hòa trung tâm tháo dỡ thanh lý theo biên bản kiểm kê', unit: 'Bộ', qty: 3, price: 4200000, rate: 0 }
+      ]
     }
   ];
 
@@ -137,17 +148,19 @@ window.VNPTStudio = window.VNPTStudio || {};
     var isMulti = !!invMeta.isMultiVat;
     var isMtt = !!invMeta.isMtt;
     var isPxk = !!invMeta.isPxk;
+    var isTsc = !!invMeta.isTsc;
 
     var indObj = ns.INDUSTRY_PRESETS[0];
+    var targetInd = (isTsc && demo.industry === 'commerce') ? 'public_asset' : demo.industry;
     for (var idx = 0; idx < ns.INDUSTRY_PRESETS.length; idx++) {
-      if (ns.INDUSTRY_PRESETS[idx].id === demo.industry) {
+      if (ns.INDUSTRY_PRESETS[idx].id === targetInd) {
         indObj = ns.INDUSTRY_PRESETS[idx];
         break;
       }
     }
     var baseItems = indObj.items;
 
-    var khms = isPxk ? '6' : (isSales ? '2' : '1');
+    var khms = isPxk ? '6' : (isTsc ? '3' : (isSales ? '2' : '1'));
     var cleanSerial = (demo.serialPrefix || 'C26TAB').replace(/[^A-Z0-9]/gi, '').toUpperCase().substring(0, 6);
     if (cleanSerial.length < 4) cleanSerial = 'C26TAB';
     var khhd = isMtt
@@ -171,8 +184,8 @@ window.VNPTStudio = window.VNPTStudio || {};
     function pushItem(tchat, stt, code, name, unit, qty, price, disc, rateNum) {
       var pre = tchat === 4 ? 0 : Math.round((qty * price - disc) * 100) / 100;
       if (tchat === 3 && pre > 0) pre = -pre;
-      var rate = (isPxk || tchat === 4) ? 0 : (isSales && !invMeta.showVatSummaryRow ? 0 : rateNum);
-      var vatAmt = (tchat === 4 || isPxk) ? 0 : Math.round(pre * rate) / 100;
+      var rate = (isPxk || isTsc || tchat === 4) ? 0 : (isSales && !invMeta.showVatSummaryRow ? 0 : rateNum);
+      var vatAmt = (tchat === 4 || isPxk || isTsc) ? 0 : Math.round(pre * rate) / 100;
       var tot = Math.round((pre + vatAmt) * 100) / 100;
       sumPre = Math.round((sumPre + pre) * 100) / 100;
       sumTax = Math.round((sumTax + vatAmt) * 100) / 100;
@@ -294,6 +307,11 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '        <Website>' + escXml(demo.website) + '</Website>\n'
       + '        <STKNHang>' + escXml(demo.bankAccount) + '</STKNHang>\n'
       + '        <TNHang>' + escXml(demo.bankName) + '</TNHang>\n'
+      + '        <MDVQHNSach>' + (isBlank ? '' : '1058899') + '</MDVQHNSach>\n'
+      + '        <SQDinh>' + (isBlank ? '' : '125/QĐ-UBND') + '</SQDinh>\n'
+      + '        <NQDinh>' + (isBlank ? '' : '2026-12-15') + '</NQDinh>\n'
+      + '        <CQBHQDinh>' + (isBlank ? '' : 'Ủy ban Nhân dân TP. Hồ Chí Minh') + '</CQBHQDinh>\n'
+      + '        <HTBan>' + (isBlank ? '' : 'Đấu giá tài sản') + '</HTBan>\n'
       + '        <LDDNBo>' + (isBlank ? '' : 'Số 128/2026/LĐĐ-ABC ngày 30/12/2026 của Giám đốc về việc điều chuyển hàng hóa') + '</LDDNBo>\n'
       + '        <HDKTSo>' + (isBlank ? '' : 'HĐĐL-2026/09') + '</HDKTSo>\n'
       + '        <HDKTNgay>' + (isBlank ? '' : '15/12/2026') + '</HDKTNgay>\n'
@@ -315,6 +333,9 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '        <DChi>' + (isBlank ? '' : 'Lầu 3, Tòa nhà 33 Quách Văn Tuấn, Phường Bảy Hiền, TP. Hồ Chí Minh') + '</DChi>\n'
       + '        <STKNHang>' + (isBlank ? '' : '9876543210') + '</STKNHang>\n'
       + '        <TNHang>' + (isBlank ? '' : 'BIDV TP.HCM') + '</TNHang>\n'
+      + '        <DDVCHDen>' + (isBlank ? '' : 'Kho số 2, Khu công nghiệp Tân Bình, TP. Hồ Chí Minh') + '</DDVCHDen>\n'
+      + '        <TGVCHDTu>' + (isBlank ? '' : '2026-12-30') + '</TGVCHDTu>\n'
+      + '        <TGVCHDDen>' + (isBlank ? '' : '2027-01-05') + '</TGVCHDDen>\n'
       + '        <TTKhac>\n'
       + '          <TTin><TTruong>SoHopDong</TTruong><DLieu>' + (isBlank ? '' : '2026/HĐKT-089') + '</DLieu></TTin>\n'
       + '          <TTin><TTruong>MaKH</TTruong><DLieu>' + (isBlank ? '' : 'KH-NV0082') + '</DLieu></TTin>\n'

@@ -132,8 +132,13 @@ window.VNPTStudio = window.VNPTStudio || {};
       cols.push({ key: 'vatAmt', vi: 'Tiền thuế GTGT', en: 'VAT Amount', w: 88, idx: '8=6x7' });
       cols.push({ key: 'postTax', vi: 'Thành tiền sau thuế', en: 'Total', w: 92, idx: '9=6+8' });
     } else {
-      var nameLabelVi = isPxk ? 'Tên nhãn hiệu, quy cách, phẩm chất vật tư, hàng hóa' : 'Tên hàng hóa, dịch vụ';
-      var nameLabelEn = isPxk ? 'Description of goods' : 'Name of goods, services';
+      var isTsc = !!invMeta.isTsc;
+      var nameLabelVi = isPxk
+        ? 'Tên nhãn hiệu, quy cách, phẩm chất vật tư, hàng hóa'
+        : (isTsc ? 'Tên tài sản' : 'Tên hàng hóa, dịch vụ');
+      var nameLabelEn = isPxk
+        ? 'Description of goods'
+        : (isTsc ? 'Name of asset' : 'Name of goods, services');
       cols.push({ key: 'stt', vi: 'STT', en: 'No', w: 44, idx: '1' });
       if (cfg.showCodeCol) cols.push({ key: 'code', vi: 'Mã hàng', en: 'Code', w: 72, idx: '' });
       cols.push({ key: 'name', vi: nameLabelVi, en: nameLabelEn, w: 0, idx: '2' });
@@ -141,7 +146,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       cols.push({ key: 'unit', vi: 'Đơn vị tính', en: 'Unit', w: 70, idx: '3' });
       cols.push({ key: 'qty', vi: 'Số lượng', en: 'Quantity', w: 88, idx: '4' });
       cols.push({ key: 'price', vi: 'Đơn giá', en: 'Price', w: 110, idx: '5' });
-      if (cfg.showDiscountCol && !isPxk) cols.push({ key: 'disc', vi: 'Chiết khấu', en: 'Discount', w: 92, idx: '' });
+      if (cfg.showDiscountCol && !isPxk && !isTsc) cols.push({ key: 'disc', vi: 'Chiết khấu', en: 'Discount', w: 92, idx: '' });
       cols.push({ key: 'preTax', vi: 'Thành tiền', en: 'Amount', w: 124, idx: '6=4x5' });
     }
 
@@ -337,12 +342,13 @@ window.VNPTStudio = window.VNPTStudio || {};
     return { colgroup: colgroup, rows: rows };
   }
 
-  // Bảng tổng hợp cho GTGT 1 thuế, Bán hàng, Máy tính tiền & Phiếu xuất kho
+  // Bảng tổng hợp cho GTGT 1 thuế, Bán hàng, Máy tính tiền, Tài sản công & Phiếu xuất kho
   function buildSingleVatSummary(cfg, colInfo, invMeta, paper) {
     var b = cfg.bilingual;
     var isSales = !!invMeta.isSalesInvoice;
     var isPxk = !!invMeta.isPxk;
-    var showVatRow = !isPxk && (invMeta.id === 'BAN_HANG_1' ? !!cfg.showSalesVatRow : !!invMeta.showVatSummaryRow);
+    var isTsc = !!invMeta.isTsc;
+    var showVatRow = !isPxk && !isTsc && (invMeta.id === 'BAN_HANG_1' ? !!cfg.showSalesVatRow : !!invMeta.showVatSummaryRow);
     var cols = colInfo.cols;
     var lastColW = cols[cols.length - 1].w;
     var pRight = paper.isThermal ? '34.000' : (lastColW * 100 / colInfo.innerWidth).toFixed(3);
@@ -351,7 +357,7 @@ window.VNPTStudio = window.VNPTStudio || {};
 
     var rows = '';
 
-    if (!isPxk) {
+    if (!isPxk && !isTsc) {
       // Dòng 1: Cộng tiền hàng
       rows += '\t\t<tr class="BTN-line BTN-total">\n'
         + '\t\t\t<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Cộng tiền hàng', 'Sub total', b) + ':</div></td>\n'
@@ -401,13 +407,23 @@ window.VNPTStudio = window.VNPTStudio || {};
     // Dòng Tổng cộng
     var grandLabel = isPxk
       ? lbl('Cộng tổng giá trị hàng xuất', 'Total value', b)
-      : lbl('Tổng cộng tiền thanh toán', 'Total payment', b);
+      : (isTsc ? lbl('Cộng tiền bán tài sản', 'Total asset sale amount', b) : lbl('Tổng cộng tiền thanh toán', 'Total payment', b));
     rows += '\t\t<tr class="BTN-line BTN-total BTN-grand-total">\n'
       + '\t\t\t<td class="BTN-label" style="text-align:right;padding-right:6px;"><div><b>' + grandLabel + ':</b></div></td>\n'
       + '\t\t\t<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>'
-      + '<xsl:if test="../../TToan/TgTTTBSo != \'\'"><xsl:value-of select="translate(translate(translate(format-number(../../TToan/TgTTTBSo, \'###,##0.##\'),\',\',\'?\'),\'.\',\',\'),\'?\',\'.\')" /></xsl:if>'
+      + '<xsl:choose>'
+      + '<xsl:when test="../../TToan/TgTTTBSo != \'\'"><xsl:value-of select="translate(translate(translate(format-number(translate(../../TToan/TgTTTBSo,\',\',\'.\'), \'###,##0.##\'),\',\',\'?\'),\'.\',\',\'),\'?\',\'.\')" /></xsl:when>'
+      + '<xsl:when test="../../TToan/TgTCThue != \'\'"><xsl:value-of select="translate(translate(translate(format-number(translate(../../TToan/TgTCThue,\',\',\'.\'), \'###,##0.##\'),\',\',\'?\'),\'.\',\',\'),\'?\',\'.\')" /></xsl:when>'
+      + '<xsl:otherwise>&#160;</xsl:otherwise>'
+      + '</xsl:choose>'
       + '</div></td>\n'
       + '\t\t</tr>\n';
+
+    if (isTsc) {
+      rows += '\t\t<xsl:if test="../../DSHHDVu/HHDVu[TChat = \'4\' and MHHDVu = \'GHICHUNQ43\']/THHDVu != \'\'">\n'
+        + '\t\t<tr class="BTN-line BTN-row-note"><td colspan="2"><div><xsl:value-of select="../../DSHHDVu/HHDVu[TChat = \'4\' and MHHDVu = \'GHICHUNQ43\']/THHDVu" /></div></td></tr>\n'
+        + '\t\t</xsl:if>\n';
+    }
 
     // Số tiền viết bằng chữ
     rows += '\t\t<tr class="BTN-line BTN-amount-word">\n'
@@ -583,8 +599,32 @@ window.VNPTStudio = window.VNPTStudio || {};
     }
 
     var layoutFields = ns.normalizeLayoutFields(cfg);
-    var sellerRows = ns.groupFieldsIntoRows(layoutFields.sellerFields, true, false);
-    var sellerRowsXml = renderFieldRowsXml(sellerRows, function (id) { return buildSellerFieldSnippetXml(id, b); }, '\t\t\t\t\t');
+    var sellerRowsXml = '';
+    if (invMeta.isTsc) {
+      // Khối Đơn vị bán tài sản công chuẩn Mẫu 08/TSC-HĐ (đúng toàn bộ tag VNPT TT78_TSC)
+      var qdDateXml = '<xsl:choose>'
+        + '<xsl:when test="substring(../../NBan/NQDinh,1,4) != \'1957\' and substring(../../NBan/NQDinh,1,4) != \'\'">'
+        + 'ngày <b><xsl:value-of select="substring(../../NBan/NQDinh,9,2)" /></b> tháng <b><xsl:value-of select="substring(../../NBan/NQDinh,6,2)" /></b> năm <b><xsl:value-of select="concat(\'20\',substring(../../NBan/NQDinh,3,2))" /></b>'
+        + '</xsl:when>'
+        + '<xsl:otherwise>ngày ...... tháng ...... năm ......</xsl:otherwise>'
+        + '</xsl:choose>';
+      sellerRowsXml = ''
+        + '\t\t\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Đơn vị bán tài sản nhà nước', 'Public asset seller', b) + ':</span> <span id="BTN-ComName" class="BTN-text BTN-company" style="font-size:108%;"><xsl:value-of select="../../NBan/Ten" /></span></div>\n'
+        + '\t\t\t\t\t<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+        + '<td class="BTN-pair-cell BTN-pair-left" style="width:54%;"><span class="BTN-label">' + lbl('MST/MSĐVCQHVNS', 'Tax/Budget code', b) + ':</span> <span id="BTN-ComTaxCode" class="BTN-text BTN-tax-code"><xsl:choose><xsl:when test="../../NBan//MST != \'\'"><xsl:value-of select="../../NBan//MST" /></xsl:when><xsl:when test="../../NBan//MDVQHNSach != \'\'"><xsl:value-of select="../../NBan//MDVQHNSach" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '<td class="BTN-pair-cell BTN-pair-right" style="width:46%;"><span class="BTN-label">' + lbl('Điện thoại', 'Tel', b) + ':</span> <span id="BTN-ComPhone" class="BTN-text"><xsl:choose><xsl:when test="../../NBan//SDThoai != \'\'"><xsl:value-of select="../../NBan//SDThoai" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '</tr></table>\n'
+        + '\t\t\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Địa chỉ', 'Address', b) + ':</span> <span id="BTN-ComAddress" class="BTN-text"><xsl:value-of select="../../NBan//DChi" /></span></div>\n'
+        + '\t\t\t\t\t<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+        + '<td class="BTN-pair-cell BTN-pair-left" style="width:46%;"><span class="BTN-label">' + lbl('Số tài khoản', 'Account No', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NBan/STKNHang != \'\'"><xsl:value-of select="../../NBan/STKNHang" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '<td class="BTN-pair-cell BTN-pair-right" style="width:54%;"><span class="BTN-label">' + lbl('Ngân hàng', 'Bank', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NBan/TNHang != \'\'"><xsl:value-of select="../../NBan/TNHang" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '</tr></table>\n'
+        + '\t\t\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Bán theo Quyết định số', 'Decision No', b) + ':</span> <span class="BTN-text"><b><xsl:choose><xsl:when test="../../NBan//SQDinh != \'\'"><xsl:value-of select="../../NBan//SQDinh" /></xsl:when><xsl:otherwise>.........</xsl:otherwise></xsl:choose></b>&#160;' + qdDateXml + '&#160;của&#160;<b><xsl:choose><xsl:when test="../../NBan//CQBHQDinh != \'\'"><xsl:value-of select="../../NBan//CQBHQDinh" /></xsl:when><xsl:otherwise>..................</xsl:otherwise></xsl:choose></b></span></div>\n'
+        + '\t\t\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Hình thức bán', 'Sale method', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NBan//HTBan != \'\'"><xsl:value-of select="../../NBan//HTBan" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></div>\n';
+    } else {
+      var sellerRows = ns.groupFieldsIntoRows(layoutFields.sellerFields, true, false);
+      sellerRowsXml = renderFieldRowsXml(sellerRows, function (id) { return buildSellerFieldSnippetXml(id, b); }, '\t\t\t\t\t');
+    }
     var hasHeaderVietQr = !paper.isThermal && !!cfg.showVietQr && cfg.vietQrPosition === 'header_right';
     var headerVietQrXml = hasHeaderVietQr ? ('\t\t\t\t' + buildVietQrHtmlXml(cfg, paper, 'BTN-qrcode-header') + '\n') : '';
 
@@ -681,16 +721,49 @@ window.VNPTStudio = window.VNPTStudio || {};
       return rows;
     }
 
-    var htttExpr = '<xsl:choose><xsl:when test="../../../TTChung/HTTToan != \'\'">'
+    var htttExpr = '<xsl:choose><xsl:when test="../../../TTChung//HTTToan != \'\'">'
       + '<xsl:choose>'
-      + '<xsl:when test="../../../TTChung/HTTToan=\'1\'">Thanh toán tiền mặt</xsl:when>'
-      + '<xsl:when test="../../../TTChung/HTTToan=\'2\'">Thanh toán chuyển khoản</xsl:when>'
-      + '<xsl:when test="../../../TTChung/HTTToan=\'3\'">Thanh toán tiền mặt hoặc Chuyển khoản</xsl:when>'
-      + '<xsl:when test="../../../TTChung/HTTToan=\'4\'">Hình thức DTCN</xsl:when>'
-      + '<xsl:when test="../../../TTChung/HTTToan=\'5\'">Không tính tiền</xsl:when>'
-      + '<xsl:when test="../../../TTChung/HTTToan=\'9\'">Hình thức khác</xsl:when>'
-      + '<xsl:otherwise><xsl:value-of select="../../../TTChung/HTTToan" /></xsl:otherwise>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'1\' or ../../../TTChung//HTTToan=\'TM\'">Thanh toán tiền mặt</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'2\' or ../../../TTChung//HTTToan=\'CK\'">Thanh toán chuyển khoản</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'3\' or ../../../TTChung//HTTToan=\'TM, CK\'">Thanh toán tiền mặt hoặc Chuyển khoản</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'4\'">Hình thức DTCN</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'5\'">Không tính tiền</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'HDDT\'">Hình thức HDDT</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'TTD\'">Thanh toán thẻ tín dụng</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'BT\'">Thanh toán bù trừ</xsl:when>'
+      + '<xsl:when test="../../../TTChung//HTTToan=\'9\'">Hình thức khác</xsl:when>'
+      + '<xsl:otherwise><xsl:value-of select="../../../TTChung//HTTToan" /></xsl:otherwise>'
       + '</xsl:choose></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose>';
+
+    if (invMeta.isTsc) {
+      // Khối Người mua tài sản công chuẩn Mẫu 08/TSC-HĐ (đúng toàn bộ tag NMua/DDVCHDen, TGVCHDTu, TGVCHDDen...)
+      var tgTuXml = '<xsl:choose>'
+        + '<xsl:when test="substring(../../NMua/TGVCHDTu,1,4) != \'1957\' and substring(../../NMua/TGVCHDTu,1,4) != \'\'">'
+        + 'ngày <b><xsl:value-of select="substring(../../NMua/TGVCHDTu,9,2)" /></b> tháng <b><xsl:value-of select="substring(../../NMua/TGVCHDTu,6,2)" /></b> năm <b><xsl:value-of select="concat(\'20\',substring(../../NMua/TGVCHDTu,3,2))" /></b>'
+        + '</xsl:when>'
+        + '<xsl:otherwise>ngày ...... tháng ...... năm ......</xsl:otherwise>'
+        + '</xsl:choose>';
+      var tgDenXml = '<xsl:choose>'
+        + '<xsl:when test="substring(../../NMua/TGVCHDDen,1,4) != \'1957\' and substring(../../NMua/TGVCHDDen,1,4) != \'\'">'
+        + 'ngày <b><xsl:value-of select="substring(../../NMua/TGVCHDDen,9,2)" /></b> tháng <b><xsl:value-of select="substring(../../NMua/TGVCHDDen,6,2)" /></b> năm <b><xsl:value-of select="concat(\'20\',substring(../../NMua/TGVCHDDen,3,2))" /></b>'
+        + '</xsl:when>'
+        + '<xsl:otherwise>ngày ...... tháng ...... năm ......</xsl:otherwise>'
+        + '</xsl:choose>';
+      rows += '\t\t\t<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+        + '<td class="BTN-pair-cell BTN-pair-left" style="width:54%;"><span class="BTN-label">' + lbl('Người mua tài sản nhà nước', 'Asset buyer', b) + ':</span> <span class="BTN-text" style="font-weight:bold;text-transform:uppercase;"><xsl:choose><xsl:when test="../../NMua/HVTNMHang != \'\'"><xsl:value-of select="../../NMua/HVTNMHang" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '<td class="BTN-pair-cell BTN-pair-right" style="width:46%;"><span class="BTN-label">' + lbl('MST/MSĐVCQHVNS', 'Tax/Budget code', b) + ':</span> <span class="BTN-text BTN-buyer-mst"><xsl:choose><xsl:when test="../../NMua/MST != \'\'"><xsl:value-of select="../../NMua/MST" /></xsl:when><xsl:when test="../../NMua//MDVQHNSach != \'\'"><xsl:value-of select="../../NMua//MDVQHNSach" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '</tr></table>\n';
+      rows += '\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Đơn vị', 'Organization', b) + ':</span> <span class="BTN-text BTN-buyer-company"><xsl:choose><xsl:when test="../../NMua/Ten != \'\'"><xsl:value-of select="../../NMua/Ten" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></div>\n';
+      rows += '\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Địa chỉ', 'Address', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NMua//DChi != \'\'"><xsl:value-of select="../../NMua//DChi" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></div>\n';
+      rows += '\t\t\t<table class="BTN-meta-pair" cellpadding="0" cellspacing="0"><tr>'
+        + '<td class="BTN-pair-cell BTN-pair-left" style="width:46%;"><span class="BTN-label">' + lbl('Số tài khoản', 'Account No', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NMua/STKNHang != \'\'"><xsl:value-of select="../../NMua/STKNHang" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '<td class="BTN-pair-cell BTN-pair-right" style="width:54%;"><span class="BTN-label">' + lbl('Ngân hàng', 'Bank', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NMua/TNHang != \'\'"><xsl:value-of select="../../NMua/TNHang" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></td>'
+        + '</tr></table>\n';
+      rows += '\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Hình thức thanh toán', 'Payment method', b) + ':</span> <span class="BTN-text">' + htttExpr + '</span></div>\n';
+      rows += '\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Địa điểm vận chuyển hàng đến (*)', 'Delivery destination (*)', b) + ':</span> <span class="BTN-text"><xsl:choose><xsl:when test="../../NMua//DDVCHDen != \'\'"><xsl:value-of select="../../NMua//DDVCHDen" /></xsl:when><xsl:otherwise>&#160;</xsl:otherwise></xsl:choose></span></div>\n';
+      rows += '\t\t\t<div class="BTN-row"><span class="BTN-label">' + lbl('Thời gian vận chuyển (*)', 'Transport period (*)', b) + ':</span> <span class="BTN-text">Từ ' + tgTuXml + ' đến ' + tgDenXml + '</span></div>\n';
+      return rows;
+    }
 
     function buildBuyerFieldSnippet(fieldId) {
       if (fieldId === 'buyerName') {
@@ -809,7 +882,7 @@ window.VNPTStudio = window.VNPTStudio || {};
     if (svgUri) {
       return '\t\t\t\t\t.BTN-VATTEMP .BTN-VATBound.BTN-paged-bound {\n'
         + '\t\t\t\t\tborder: none;\n'
-        + '\t\t\t\t\tpadding: 12px 10px 10px 10px;\n'
+        + '\t\t\t\t\tpadding: 14px 16px 14px 16px;\n'
         + '\t\t\t\t\tbackground-image: url(' + svgUri + ');\n'
         + '\t\t\t\t\tbackground-position: 0 0;\n'
         + '\t\t\t\t\tbackground-repeat: no-repeat;\n'
@@ -882,10 +955,11 @@ window.VNPTStudio = window.VNPTStudio || {};
     return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
   }
 
-  // Sinh phần chữ ký (Hóa đơn thường / K80 / Phiếu xuất kho 4 ô ký)
+  // Sinh phần chữ ký (Hóa đơn thường / Tài sản công / K80 / Phiếu xuất kho 4 ô ký)
   function buildFooterXml(cfg, invMeta, paper, sigFontPx) {
     var b = cfg.bilingual;
     var isPxk = !!invMeta.isPxk;
+    var isTsc = !!invMeta.isTsc;
     var centerVietQrXml = (cfg.showVietQr && cfg.vietQrPosition === 'footer_center' && !paper.isThermal)
       ? buildVietQrHtmlXml(cfg, paper, 'BTN-qrcode-center')
       : '&#160;';
@@ -894,6 +968,31 @@ window.VNPTStudio = window.VNPTStudio || {};
       : '';
     var footerCustomNoteXml = String(cfg.footerCustomNote || '').trim()
       ? ('\t\t\t<div class="BTN-footer-custom-note">' + escXml(String(cfg.footerCustomNote).trim()) + '</div>\n')
+      : '';
+
+    var cqtSignBlock = isTsc
+      ? ('\t\t\t\t\t\t\t<xsl:when test="../../../../DSCKS/CQT != \'\'">\n'
+        + '\t\t\t\t\t\t\t\t<div class="BTN-title">' + lbl('Cơ quan thuế', 'Tax authority', b) + '</div>\n'
+        + '\t\t\t\t\t\t\t\t<div class="BTN-description">(Ký, đóng dấu)</div>\n'
+        + '\t\t\t\t\t\t\t\t<div class="BTN-text">\n'
+        + '\t\t\t\t\t\t\t\t\t<xsl:if test="../../../../image != \'\'">\n'
+        + '\t\t\t\t\t\t\t\t\t\t<div class="BTN-sig-box" style="background-image:url({../../../../image/@URI});background-repeat:no-repeat;background-position:center;background-size:contain;-webkit-background-size:contain;background-origin:content-box;">\n'
+        + '\t\t\t\t\t\t\t\t\t\t\t<p style="margin:1px;font-size:' + sigFontPx + 'px;"><xsl:value-of select="../../../../image" /></p>\n'
+        + '\t\t\t\t\t\t\t\t\t\t\t<p style="margin:1px;font-size:' + sigFontPx + 'px;">Ký bởi: <xsl:value-of select="//*[starts-with(@Id,\'Tct-\')]//*[local-name()=\'X509SubjectName\'][1]" /><br />Ký ngày: <xsl:call-template name="formatdateSign"><xsl:with-param name="DateTimeStr" select="//*[starts-with(@Id,\'Tct-\')]//*[local-name()=\'SigningTime\'][1]" /></xsl:call-template></p>\n'
+        + '\t\t\t\t\t\t\t\t\t\t</div>\n'
+        + '\t\t\t\t\t\t\t\t\t</xsl:if>\n'
+        + '\t\t\t\t\t\t\t\t</div>\n'
+        + '\t\t\t\t\t\t\t</xsl:when>\n')
+      : '';
+
+    var tscExtensionXml = (isTsc && cfg.showTscExtension !== false && !paper.isThermal)
+      ? ('\t\t\t<div class="BTN-tsc-ext">\n'
+        + '\t\t\t\t<div class="BTN-tsc-ext-title">Phần gia hạn thời gian vận chuyển (nếu có) (*):</div>\n'
+        + '\t\t\t\t<div class="BTN-tsc-ext-line">- Lý do gia hạn: ................................................................................................................................................</div>\n'
+        + '\t\t\t\t<div class="BTN-tsc-ext-line">- Thời gian gia hạn vận chuyển: Từ ngày ........ tháng ........ năm ........ đến ngày ........ tháng ........ năm ........</div>\n'
+        + '\t\t\t\t<div class="BTN-tsc-ext-line">- Đơn vị gia hạn: ..............................................................................................................................................</div>\n'
+        + '\t\t\t\t<div class="BTN-tsc-ext-note">(Các tiêu chí có dấu (*) chỉ áp dụng đối với tài sản là hàng hóa nhập khẩu bị tịch thu)</div>\n'
+        + '\t\t\t</div>\n')
       : '';
 
     var sellerSignBox = ''
@@ -942,6 +1041,7 @@ window.VNPTStudio = window.VNPTStudio || {};
         + '\t\t\t\t<div class="BTN-note-einvoice-container">\n'
         + '\t\t\t\t\t<div class="BTN-row">\n'
         + '\t\t\t\t\t\t<xsl:choose>\n'
+        + cqtSignBlock
         + '\t\t\t\t\t\t\t<xsl:when test="/HDon/convert != \'\' and /HDon/ConvertDate != \'check\'">\n'
         + '\t\t\t\t\t\t\t\t<div id="BTN-convert" class="BTN-note-einvoice"><div><span>HÓA ĐƠN CHUYỂN ĐỔI TỪ HÓA ĐƠN ĐIỆN TỬ</span><p>Ngày <b><xsl:value-of select="substring(/HDon/ConvertDate,1,2)" /></b> tháng <b><xsl:value-of select="substring(/HDon/ConvertDate,4,2)" /></b> năm <b><xsl:value-of select="substring(/HDon/ConvertDate,7,4)" /></b></p><p>Người chuyển đổi</p><p><xsl:value-of select="/HDon/ConvertBy" /></p></div></div>\n'
         + '\t\t\t\t\t\t\t</xsl:when>\n'
@@ -963,7 +1063,7 @@ window.VNPTStudio = window.VNPTStudio || {};
     }
 
     var qrXml = cfg.showQrBox
-      ? '\t\t\t\t<div class="BTN-qr-box"><xsl:choose><xsl:when test="/HDon/QRCode != \'\'"><img src="{/HDon/QRCode}" alt="QR" /></xsl:when><xsl:otherwise><span>QR Code</span></xsl:otherwise></xsl:choose></div>\n'
+      ? '\t\t\t\t<div class="BTN-qr-box"><xsl:choose><xsl:when test="/HDon/QRCode != \'\' and starts-with(/HDon/QRCode, \'data:\')"><img src="{/HDon/QRCode}" alt="QR" /></xsl:when><xsl:when test="/HDon/QRCode != \'\'"><img src="data:image/png;base64,{/HDon/QRCode}" alt="QR" /></xsl:when><xsl:otherwise><span>QR Code</span></xsl:otherwise></xsl:choose></div>\n'
       : '';
 
     var mccqtLine = cfg.hideEmptyMccqt
@@ -976,6 +1076,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '\t\t\t<xsl:variable name="pattern" select="InvoicePattern" />\n'
       + '\t\t\t<xsl:variable name="invno" select="InvoiceNo" />\n'
       + sigSection
+      + tscExtensionXml
       + '\t\t\t<div class="BTN-note-receive-einvoice">(Cần kiểm tra, đối chiếu khi lập, giao nhận hóa đơn)</div>\n'
       + '\t\t\t<div id="BTN-link-lookup" class="BTN-look-up">\n'
       + lookupVietQrXml
@@ -983,7 +1084,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '\t\t\t\t<div class="BTN-look-up-text">\n'
       + mccqtLine
       + '\t\t\t\t<p><span class="BTN-label">Mã nhận hóa đơn:</span><span class="BTN-text"><xsl:value-of select="/HDon/Fkey" /></span></p>\n'
-      + '\t\t\t\t<p><span class="BTN-label">Tra cứu tại website:</span><span class="BTN-text">https://<xsl:value-of select="../../NBan//MST" />' + escXml(cfg.lookupDomainSuffix || '-tt78.vnpt-invoice.com.vn') + '</span></p>\n'
+      + '\t\t\t\t<p><span class="BTN-label">Tra cứu tại website:</span><span class="BTN-text"><xsl:choose><xsl:when test="../../../../PortalDomain != \'\'"><xsl:value-of select="../../../../PortalDomain" /></xsl:when><xsl:otherwise>https://<xsl:value-of select="../../NBan//MST" />' + escXml(cfg.lookupDomainSuffix || '-tt78.vnpt-invoice.com.vn') + '</xsl:otherwise></xsl:choose></span></p>\n'
       + '\t\t\t\t</div>\n'
       + '\t\t\t</div>\n'
       + footerCustomNoteXml
@@ -1096,7 +1197,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       'normalize-space(/HDon/CQTError) != \'\''
     ];
     if (cfg.draftWhenMissingMccqt !== false) {
-      draftXPathParts.push('((normalize-space(HDon/DLHDon/TTChung/KHMSHDon) = \'1\' or normalize-space(HDon/DLHDon/TTChung/KHMSHDon) = \'2\') and (starts-with(normalize-space(HDon/DLHDon/TTChung/KHHDon), \'C\') or starts-with(substring(normalize-space(HDon/DLHDon/TTChung/KHHDon), 2), \'C\')) and normalize-space(/HDon/MCCQT) = \'\' and normalize-space(/HDon/DLHDon/MCCQT) = \'\')');
+      draftXPathParts.push('((normalize-space(HDon/DLHDon/TTChung/KHMSHDon) = \'1\' or normalize-space(HDon/DLHDon/TTChung/KHMSHDon) = \'2\' or normalize-space(HDon/DLHDon/TTChung/KHMSHDon) = \'3\') and (starts-with(normalize-space(HDon/DLHDon/TTChung/KHHDon), \'C\') or starts-with(substring(normalize-space(HDon/DLHDon/TTChung/KHHDon), 2), \'C\')) and normalize-space(/HDon/MCCQT) = \'\' and normalize-space(/HDon/DLHDon/MCCQT) = \'\')');
     }
     var draftConditionXPath = draftXPathParts.join(' or ');
     var repeatHeaderFlag = (cfg.repeatHeaderAllPages && !paper.isThermal) ? 'true' : 'false';
@@ -1522,6 +1623,10 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-qrcode.BTN-qrcode-lookup { ' + (paper.isThermal ? 'float:none;margin:6px auto;' : 'float:right;margin-left:10px;') + ' }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-qrcode.BTN-qrcode-center { margin: 2px auto 0 auto; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-footer-custom-note { margin-top: 5px; padding-top: 4px; border-top: 1px dashed #cbd5e1; text-align: center; font-size: 85%; font-style: italic; color: #334155; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-tsc-ext { margin-top: 4px; padding-top: 4px; border-top: 1px dotted #94a3b8; font-size: ' + Math.max(8, baseFontPt - 1.5) + 'pt; line-height: 1.35; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-tsc-ext-title { font-weight: bold; color: ' + labelColor + '; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-tsc-ext-line { margin-top: 1px; white-space: nowrap; overflow: hidden; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-tsc-ext-note { margin-top: 2px; font-style: italic; font-size: 92%; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP table.BTN-meta-pair { width: 100%; table-layout: fixed; border-collapse: collapse; border: none; margin-top: ' + (paper.compactMode ? '1.5px' : '2.5px') + '; font-size: ' + baseFontPt + 'pt; line-height: ' + (paper.compactMode ? '1.22' : '1.3') + '; color: ' + contentColor + '; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP table.BTN-meta-pair:first-child { margin-top: 0; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP table.BTN-meta-pair td.BTN-pair-cell { border: none !important; height: auto !important; padding: 0 8px 0 0; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; font-size: ' + baseFontPt + 'pt; line-height: ' + (paper.compactMode ? '1.22' : '1.3') + '; color: ' + contentColor + '; }\n'
