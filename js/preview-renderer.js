@@ -494,10 +494,10 @@ window.VNPTStudio = window.VNPTStudio || {};
     itemColgroup += '</colgroup>';
 
     var rowsHtml = '';
+    var autoSttCounter = 0;
     for (var r = 0; r < items.length; r++) {
       var it = items[r];
       var tchat = Number(getText(it, 'TChat')) || 1;
-      var stt = getText(it, 'STT');
       var mhh = getText(it, 'MHHDVu');
       var thh = getText(it, 'THHDVu');
       var dvt = getText(it, 'DVTinh');
@@ -510,16 +510,18 @@ window.VNPTStudio = window.VNPTStudio || {};
       var vatAmt = getTTKhac(it, 'VATAmount');
       var postAmt = getTTKhac(it, 'Amount');
 
+      var countsForStt = (tchat !== 4) && ((thtien !== '' && Number(thtien) !== 0) || tchat === 2) && (remark !== '.');
+      if (countsForStt) autoSttCounter++;
+
       var rowCls = tchat === 4 ? 'BTN-line BTN-row-note' : (tchat === 3 ? 'BTN-line BTN-row-disc' : 'BTN-line');
       rowsHtml += '<tr class="' + rowCls + '">';
       for (var c = 0; c < colInfo.cols.length; c++) {
         var k = colInfo.cols[c].key;
         if (k === 'stt') {
           var sttVal = '&nbsp;';
-          if (tchat !== 4 && ((thtien !== '' && Number(thtien) !== 0) || tchat === 2)) {
-            if (remark === '.') sttVal = '&nbsp;';
-            else if (remark) sttVal = escHtml(remark);
-            else sttVal = escHtml(stt);
+          if (countsForStt) {
+            if (remark) sttVal = escHtml(remark);
+            else sttVal = String(autoSttCounter);
           }
           rowsHtml += '<td class="BTN-text-center"><div>' + sttVal + '</div></td>';
         } else if (k === 'code') {

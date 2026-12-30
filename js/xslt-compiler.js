@@ -227,7 +227,7 @@ window.VNPTStudio = window.VNPTStudio || {};
           + '\t\t\t\t\t<xsl:when test="(ThTien=0 or ThTien=\'\') and TChat != 2">&#160;</xsl:when>\n'
           + '\t\t\t\t\t<xsl:when test="TTKhac/TTin[TTruong=\'Remark\']/DLieu = \'.\'">&#160;</xsl:when>\n'
           + '\t\t\t\t\t<xsl:when test="TTKhac/TTin[TTruong=\'Remark\']/DLieu != \'\'"><xsl:value-of select="TTKhac/TTin[TTruong=\'Remark\']/DLieu" /></xsl:when>\n'
-          + '\t\t\t\t\t<xsl:otherwise><xsl:value-of select="STT" /></xsl:otherwise>\n'
+          + '\t\t\t\t\t<xsl:otherwise><xsl:number level="any" count="HHDVu[not(TChat = 4) and ((ThTien != 0 and ThTien != \'\') or TChat = 2) and not(TTKhac/TTin[TTruong=\'Remark\']/DLieu = \'.\')]" /></xsl:otherwise>\n'
           + '\t\t\t\t</xsl:choose>\n'
           + '\t\t\t</div></td>\n';
       } else if (c.key === 'code') {
