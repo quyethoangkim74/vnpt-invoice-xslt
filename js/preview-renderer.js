@@ -630,13 +630,25 @@ window.VNPTStudio = window.VNPTStudio || {};
       var isSales = !!invMeta.isSalesInvoice;
       var isPxk = !!invMeta.isPxk;
       var isTsc = !!invMeta.isTsc;
-      var showVatRow = !isPxk && !isTsc && (invMeta.id === 'BAN_HANG_1' ? !!cfg.showSalesVatRow : !!invMeta.showVatSummaryRow);
+      var showVatRow = !isPxk && !isTsc && !isSales && !!invMeta.showVatSummaryRow;
       var lastW = colInfo.cols[colInfo.cols.length - 1].w;
       var pR = paper.isThermal ? '34.000' : (lastW * 100 / colInfo.innerWidth).toFixed(3);
       var pL = (100 - parseFloat(pR)).toFixed(3);
       summaryColgroup = '<colgroup><col style="width:' + pL + '%;" /><col style="width:' + pR + '%;" /></colgroup>';
 
-      if (!isPxk && !isTsc) {
+      if (isSales && !isPxk && !isTsc) {
+        if (ttck && Number(ttck) !== 0) {
+          var subValS = tgTCThue ? escHtml(fmtNum(tgTCThue, 2)) : (tgTTTBSo ? escHtml(fmtNum(tgTTTBSo, 2)) : '&nbsp;');
+          summaryRows += '<tr class="BTN-line BTN-total">'
+            + '<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Cộng tiền bán hàng hóa, dịch vụ', 'Sub total', b) + ':</div></td>'
+            + '<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>' + subValS + '</div></td>'
+            + '</tr>'
+            + '<tr class="BTN-line BTN-total">'
+            + '<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Chiết khấu thương mại', 'Commercial discount', b) + ':</div></td>'
+            + '<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>' + escHtml(fmtNum(ttck, 2)) + '</div></td>'
+            + '</tr>';
+        }
+      } else if (!isPxk && !isTsc) {
         var subVal = tgTCThue ? escHtml(fmtNum(tgTCThue, 2)) : (tgTTTBSo ? escHtml(fmtNum(tgTTTBSo, 2)) : '&nbsp;');
         summaryRows += '<tr class="BTN-line BTN-total">'
           + '<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Cộng tiền hàng', 'Sub total', b) + ':</div></td>'
@@ -658,8 +670,8 @@ window.VNPTStudio = window.VNPTStudio || {};
             taxValNum = Number(tgTTTBSo) - Number(tgTCThue);
           }
           var leftVat = paper.isThermal
-            ? '<div>' + (isSales ? lbl('Tiền thuế', 'Tax', b) : lbl('Tiền thuế GTGT', 'VAT', b)) + ' (' + escHtml(firstRate) + '):</div>'
-            : '<div class="BTN-single-vat-line"><span class="BTN-vat-rate-left">' + (isSales ? lbl('Thuế suất', 'Tax rate', b) : lbl('Thuế suất GTGT', 'VAT rate', b)) + ': <b>' + escHtml(firstRate) + '</b></span><span class="BTN-vat-amt-right">' + (isSales ? lbl('Tiền thuế', 'Tax amount', b) : lbl('Tiền thuế GTGT', 'VAT amount', b)) + ':</span></div>';
+            ? '<div>' + lbl('Tiền thuế GTGT', 'VAT', b) + ' (' + escHtml(firstRate) + '):</div>'
+            : '<div class="BTN-single-vat-line"><span class="BTN-vat-rate-left">' + lbl('Thuế suất GTGT', 'VAT rate', b) + ': <b>' + escHtml(firstRate) + '</b></span><span class="BTN-vat-amt-right">' + lbl('Tiền thuế GTGT', 'VAT amount', b) + ':</span></div>';
           summaryRows += '<tr class="BTN-line BTN-total">'
             + '<td class="BTN-label" style="' + (paper.isThermal ? 'text-align:right;padding-right:6px;' : 'padding:0 8px;') + '">' + leftVat + '</td>'
             + '<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>' + (taxValNum ? escHtml(fmtNum(taxValNum, 2)) : '0') + '</div></td>'

@@ -105,16 +105,16 @@ window.VNPTStudio.INVOICE_TYPES = {
   },
   'BAN_HANG_1': {
     id: 'BAN_HANG_1',
-    shortTag: 'BanHang_1Thue',
-    label: 'Hóa đơn Bán hàng (1 thuế)',
-    patternHint: 'Mẫu 2C... (TT78 / NĐ70) — 6 cột',
+    shortTag: 'BanHang',
+    label: 'Hóa đơn Bán hàng (02GTTT — Không thuế GTGT)',
+    patternHint: 'Mẫu 2C... / 2K... (NĐ 123 / NĐ 70 / TT 32) — 6 cột, không tách thuế GTGT',
     defaultTitleVi: 'HÓA ĐƠN BÁN HÀNG',
     defaultTitleEn: '(SALES INVOICE)',
     isMultiVat: false,
     isSalesInvoice: true,
     isMtt: false,
     isPxk: false,
-    showVatSummaryRow: true
+    showVatSummaryRow: false
   },
   'MTT_GTGT': {
     id: 'MTT_GTGT',
@@ -135,7 +135,7 @@ window.VNPTStudio.INVOICE_TYPES = {
     id: 'MTT_BAN_HANG',
     shortTag: 'MTT_BanHang',
     label: 'HĐ Bán hàng từ Máy tính tiền',
-    patternHint: 'Mẫu 2C...M... (NĐ70/2025) — Hợp khổ A5 & K80',
+    patternHint: 'Mẫu 2C...M... (NĐ 70 / TT 32) — Không thuế GTGT, hợp khổ A5 & K80',
     defaultTitleVi: 'HÓA ĐƠN BÁN HÀNG',
     defaultTitleEn: '(SALES INVOICE — POS)',
     subTitleVi: '(Khởi tạo từ máy tính tiền)',
@@ -607,7 +607,7 @@ window.VNPTStudio.DEFAULT_CONFIG = {
   showBuyerBank: true,
   showQrBox: false,              // Hiển thị ô mã QR chuẩn Tổng cục Thuế
   hideEmptyMccqt: false,         // Tự ẩn dòng Mã CQT khi là hóa đơn không mã
-  showSalesVatRow: true,         // Cho Hóa đơn bán hàng 1 thuế
+  showSalesVatRow: false,        // Hóa đơn Bán hàng chuẩn 02GTTT không có thuế GTGT
   showTscExtension: true,        // Hiện phần "Gia hạn thời gian vận chuyển (*)" cho HĐ Bán tài sản công
   showCodeCol: false,            // Cột Mã hàng (MHHDVu)
   showDiscountCol: false,        // Cột Chiết khấu (STCKhau)
@@ -661,9 +661,28 @@ window.VNPTStudio.PRESETS = [
     }
   },
   {
+    id: 'banhang_a4_portrait',
+    name: 'Hóa đơn Bán hàng — A4 Dọc',
+    desc: 'Mẫu 2C (02GTTT) chuẩn NĐ 70 / TT 32 — 6 cột, không thuế GTGT',
+    patch: {
+      invoiceType: 'BAN_HANG_1',
+      paperSize: 'A4_PORTRAIT',
+      headerLayout: 'two_tier',
+      frameStyle: 'vnpt_modern',
+      tableStyle: 'full',
+      primaryColor: '#14532d',
+      borderColor: '#166534',
+      tableBorderColor: '#1b4332',
+      tableHeaderBg: '#f0fdf4',
+      tableHeaderText: '#14532d',
+      showSalesVatRow: false,
+      bilingual: false
+    }
+  },
+  {
     id: 'banhang_a5_landscape',
-    name: 'HĐ Bán hàng 1 thuế — A5 Ngang',
-    desc: 'Tiết kiệm giấy, chỉ Tiếng Việt, header 1 tầng gọn',
+    name: 'Hóa đơn Bán hàng — A5 Ngang',
+    desc: 'Mẫu 2C (02GTTT) tiết kiệm giấy, không thuế GTGT, header 1 tầng gọn',
     patch: {
       invoiceType: 'BAN_HANG_1',
       paperSize: 'A5_LANDSCAPE',
@@ -675,7 +694,7 @@ window.VNPTStudio.PRESETS = [
       tableBorderColor: '#1b4332',
       tableHeaderBg: '#f0fdf4',
       tableHeaderText: '#14532d',
-      showSalesVatRow: true,
+      showSalesVatRow: false,
       bilingual: false
     }
   },

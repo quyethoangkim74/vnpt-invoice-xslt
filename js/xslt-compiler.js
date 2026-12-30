@@ -348,7 +348,7 @@ window.VNPTStudio = window.VNPTStudio || {};
     var isSales = !!invMeta.isSalesInvoice;
     var isPxk = !!invMeta.isPxk;
     var isTsc = !!invMeta.isTsc;
-    var showVatRow = !isPxk && !isTsc && (invMeta.id === 'BAN_HANG_1' ? !!cfg.showSalesVatRow : !!invMeta.showVatSummaryRow);
+    var showVatRow = !isPxk && !isTsc && !isSales && !!invMeta.showVatSummaryRow;
     var cols = colInfo.cols;
     var lastColW = cols[cols.length - 1].w;
     var pRight = paper.isThermal ? '34.000' : (lastColW * 100 / colInfo.innerWidth).toFixed(3);
@@ -357,8 +357,26 @@ window.VNPTStudio = window.VNPTStudio || {};
 
     var rows = '';
 
-    if (!isPxk && !isTsc) {
-      // Dòng 1: Cộng tiền hàng
+    if (isSales && !isPxk && !isTsc) {
+      // Hóa đơn Bán hàng chuẩn 02GTTT (NĐ 123 / NĐ 70 / TT 32): KHÔNG có dòng Thuế suất & Tiền thuế GTGT.
+      // Chỉ hiện Cộng tiền hàng + Chiết khấu thương mại nếu có phát sinh TTCKTMai > 0.
+      rows += '\t\t<xsl:if test="../../TToan/TTCKTMai != \'\' and ../../TToan/TTCKTMai != 0">\n'
+        + '\t\t<tr class="BTN-line BTN-total">\n'
+        + '\t\t\t<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Cộng tiền bán hàng hóa, dịch vụ', 'Sub total', b) + ':</div></td>\n'
+        + '\t\t\t<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>'
+        + '<xsl:choose>'
+        + '<xsl:when test="../../TToan/TgTCThue != \'\'"><xsl:value-of select="translate(translate(translate(format-number(translate(../../TToan/TgTCThue,\',\',\'.\'), \'###,##0.##\'),\',\',\'?\'),\'.\',\',\'),\'?\',\'.\')" /></xsl:when>'
+        + '<xsl:when test="../../TToan/TgTTTBSo != \'\'"><xsl:value-of select="translate(translate(translate(format-number(translate(../../TToan/TgTTTBSo,\',\',\'.\'), \'###,##0.##\'),\',\',\'?\'),\'.\',\',\'),\'?\',\'.\')" /></xsl:when>'
+        + '<xsl:otherwise>&#160;</xsl:otherwise>'
+        + '</xsl:choose></div></td>\n'
+        + '\t\t</tr>\n'
+        + '\t\t<tr class="BTN-line BTN-total">\n'
+        + '\t\t\t<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Chiết khấu thương mại', 'Commercial discount', b) + ':</div></td>\n'
+        + '\t\t\t<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div><xsl:value-of select="translate(translate(translate(format-number(translate(../../TToan/TTCKTMai,\',\',\'.\'), \'###,##0.##\'),\',\',\'?\'),\'.\',\',\'),\'?\',\'.\')" /></div></td>\n'
+        + '\t\t</tr>\n'
+        + '\t\t</xsl:if>\n';
+    } else if (!isPxk && !isTsc) {
+      // Dòng 1: Cộng tiền hàng (Hóa đơn GTGT)
       rows += '\t\t<tr class="BTN-line BTN-total">\n'
         + '\t\t\t<td class="BTN-label" style="text-align:right;padding-right:6px;"><div>' + lbl('Cộng tiền hàng', 'Sub total', b) + ':</div></td>\n'
         + '\t\t\t<td class="BTN-sum-num" style="font-weight:bold;text-align:right;"><div>'
@@ -377,10 +395,10 @@ window.VNPTStudio = window.VNPTStudio || {};
         + '\t\t</tr>\n'
         + '\t\t</xsl:if>\n';
 
-      // Dòng 2: Thuế suất & Tiền thuế
+      // Dòng 2: Thuế suất & Tiền thuế GTGT
       if (showVatRow) {
-        var vatRateLbl = isSales ? lbl('Thuế suất', 'Tax rate', b) : lbl('Thuế suất GTGT', 'VAT rate', b);
-        var vatAmtLbl = isSales ? lbl('Tiền thuế', 'Tax amount', b) : lbl('Tiền thuế GTGT', 'VAT amount', b);
+        var vatRateLbl = lbl('Thuế suất GTGT', 'VAT rate', b);
+        var vatAmtLbl = lbl('Tiền thuế GTGT', 'VAT amount', b);
         var rateExpr = '<xsl:choose>'
           + '<xsl:when test="../../TToan/THTTLTSuat/LTSuat[1]/TSuat != \'\'"><xsl:value-of select="../../TToan/THTTLTSuat/LTSuat[1]/TSuat" /></xsl:when>'
           + '<xsl:when test="../../DSHHDVu/HHDVu[1]/TSuat != \'\'"><xsl:value-of select="../../DSHHDVu/HHDVu[1]/TSuat" /></xsl:when>'
@@ -419,7 +437,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '</div></td>\n'
       + '\t\t</tr>\n';
 
-    if (isTsc) {
+    if (isTsc || (isSales && !isPxk)) {
       rows += '\t\t<xsl:if test="../../DSHHDVu/HHDVu[TChat = \'4\' and MHHDVu = \'GHICHUNQ43\']/THHDVu != \'\'">\n'
         + '\t\t<tr class="BTN-line BTN-row-note"><td colspan="2"><div><xsl:value-of select="../../DSHHDVu/HHDVu[TChat = \'4\' and MHHDVu = \'GHICHUNQ43\']/THHDVu" /></div></td></tr>\n'
         + '\t\t</xsl:if>\n';

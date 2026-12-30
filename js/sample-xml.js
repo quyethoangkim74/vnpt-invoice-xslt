@@ -184,20 +184,21 @@ window.VNPTStudio = window.VNPTStudio || {};
     function pushItem(tchat, stt, code, name, unit, qty, price, disc, rateNum) {
       var pre = tchat === 4 ? 0 : Math.round((qty * price - disc) * 100) / 100;
       if (tchat === 3 && pre > 0) pre = -pre;
-      var rate = (isPxk || isTsc || tchat === 4) ? 0 : (isSales && !invMeta.showVatSummaryRow ? 0 : rateNum);
-      var vatAmt = (tchat === 4 || isPxk || isTsc) ? 0 : Math.round(pre * rate) / 100;
+      var noVatInv = isPxk || isTsc || isSales;
+      var rate = (noVatInv || tchat === 4) ? 0 : rateNum;
+      var vatAmt = (tchat === 4 || noVatInv) ? 0 : Math.round(pre * rate) / 100;
       var tot = Math.round((pre + vatAmt) * 100) / 100;
       sumPre = Math.round((sumPre + pre) * 100) / 100;
       sumTax = Math.round((sumTax + vatAmt) * 100) / 100;
       sumTot = Math.round((sumTot + tot) * 100) / 100;
       sumDisc = Math.round((sumDisc + disc) * 100) / 100;
-      if (tchat !== 4) {
+      if (tchat !== 4 && !noVatInv) {
         if (rate === 8) { sum8Pre += pre; sum8Tax += vatAmt; }
         else if (rate === 10) { sum10Pre += pre; sum10Tax += vatAmt; }
         else if (rate === 5) { sum5Pre += pre; sum5Tax += vatAmt; }
         else if (rate === 0) { sum0Pre += pre; }
       }
-      var vatLabel = tchat === 4 ? '' : (rate + '%');
+      var vatLabel = (tchat === 4 || noVatInv) ? '' : (rate + '%');
       var lotSample = (tchat === 4 || !stt) ? '' : ('LO-26' + (stt < 10 ? '0' + stt : stt));
       var expSample = (tchat === 4 || !stt) ? '' : '31/12/2028';
       items += itemNode(tchat, stt, code, name, unit, qty || '', price || '', disc || '', pre || '', vatLabel, vatAmt, tot || '', lotSample, expSample);
