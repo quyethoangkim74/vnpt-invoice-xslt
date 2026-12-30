@@ -214,6 +214,31 @@
     });
   }
 
+  function renderWmPatternGrid() {
+    var grid = $('wmPatternGrid');
+    if (!grid || !ns.WATERMARK_PATTERNS) return;
+    var activeColor = (state.watermarkPatternSyncFrame !== false)
+      ? (state.borderColor || '#0d47a1')
+      : (state.watermarkPatternColor || state.borderColor || '#0d47a1');
+    grid.innerHTML = '';
+    ns.WATERMARK_PATTERNS.forEach(function (pat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wm-pattern-card' + (state.watermarkPattern === pat.id ? ' selected' : '');
+      var uri = ns.buildWatermarkPatternSvgDataUri(pat.id, activeColor);
+      btn.innerHTML = '<img class="wm-pattern-thumb" src="' + uri + '" alt="" />'
+        + '<div class="wm-pattern-name">' + pat.name + '</div>'
+        + '<div class="wm-pattern-desc">' + pat.desc + '</div>';
+      btn.addEventListener('click', function () {
+        state.watermarkPattern = pat.id;
+        state.watermarkMode = 'pattern';
+        syncUiFromState();
+        scheduleRender();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
   function syncUiFromState() {
     document.querySelectorAll('#invoiceTypeList .choice-card').forEach(function (el) {
       var active = el.getAttribute('data-inv-type') === state.invoiceType;
@@ -268,7 +293,7 @@
     $('tableBorderWidth').value = String(state.tableBorderWidth || 1);
     $('highlightGrandTotal').checked = !!state.highlightGrandTotal;
 
-    ['primaryColor', 'borderColor', 'tableBorderColor', 'invoiceNoColor', 'tableHeaderBg', 'tableHeaderText', 'labelColor', 'contentColor', 'watermarkColor'].forEach(syncColorPair);
+    ['primaryColor', 'borderColor', 'tableBorderColor', 'invoiceNoColor', 'tableHeaderBg', 'tableHeaderText', 'labelColor', 'contentColor', 'watermarkColor', 'watermarkPatternColor'].forEach(syncColorPair);
     $('boldSellerLabels').checked = !!state.boldSellerLabels;
     $('boldBuyerLabels').checked = !!state.boldBuyerLabels;
     $('boldBuyerCompany').checked = !!state.boldBuyerCompany;
@@ -299,8 +324,12 @@
     $('watermarkSizePx').value = state.watermarkSizePx;
     $('watermarkSizePxVal').textContent = state.watermarkSizePx + 'px';
     $('wmTextControls').style.display = state.watermarkMode === 'text' ? 'block' : 'none';
+    $('wmPatternControls').style.display = state.watermarkMode === 'pattern' ? 'block' : 'none';
     $('wmImageControls').style.display = state.watermarkMode === 'image' ? 'block' : 'none';
     $('wmCommonControls').style.display = state.watermarkMode === 'none' ? 'none' : 'block';
+    $('watermarkPatternSyncFrame').checked = state.watermarkPatternSyncFrame !== false;
+    $('wmPatternColorRow').style.display = state.watermarkPatternSyncFrame === false ? 'block' : 'none';
+    renderWmPatternGrid();
     if (state.watermarkImageBase64) {
       $('wmImagePreview').src = state.watermarkImageBase64;
       $('wmImagePreview').style.display = 'block';
@@ -468,6 +497,7 @@
       $(prop).addEventListener('input', function () {
         state[prop] = this.value;
         $(prop + 'Hex').value = this.value;
+        if (prop === 'borderColor' || prop === 'watermarkPatternColor') renderWmPatternGrid();
         scheduleRender();
       });
       $(prop + 'Hex').addEventListener('change', function () {
@@ -475,6 +505,7 @@
         if (/^#[0-9a-fA-F]{6}$/.test(v)) {
           state[prop] = v;
           $(prop).value = v;
+          if (prop === 'borderColor' || prop === 'watermarkPatternColor') renderWmPatternGrid();
           scheduleRender();
         }
       });
@@ -490,7 +521,7 @@
     bindCheck('highlightGrandTotal', 'highlightGrandTotal');
     bindValue('colNameBonusPx', 'colNameBonusPx', true);
 
-    ['primaryColor', 'borderColor', 'tableBorderColor', 'invoiceNoColor', 'tableHeaderBg', 'tableHeaderText', 'labelColor', 'contentColor', 'watermarkColor'].forEach(bindColor);
+    ['primaryColor', 'borderColor', 'tableBorderColor', 'invoiceNoColor', 'tableHeaderBg', 'tableHeaderText', 'labelColor', 'contentColor', 'watermarkColor', 'watermarkPatternColor'].forEach(bindColor);
     bindCheck('boldSellerLabels', 'boldSellerLabels');
     bindCheck('boldBuyerLabels', 'boldBuyerLabels');
     bindCheck('boldBuyerCompany', 'boldBuyerCompany');
@@ -503,6 +534,7 @@
     bindValue('watermarkMode', 'watermarkMode');
     bindValue('watermarkText', 'watermarkText');
     bindValue('watermarkAngle', 'watermarkAngle', true);
+    bindCheck('watermarkPatternSyncFrame', 'watermarkPatternSyncFrame');
     bindValue('watermarkOpacity', 'watermarkOpacity', true);
     bindValue('watermarkSizePx', 'watermarkSizePx', true);
     bindCheck('showDraftStamp', 'showDraftStamp');

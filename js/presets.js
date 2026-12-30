@@ -223,11 +223,11 @@ window.VNPTStudio.buildFrameSvgDataUri = function (frameStyle, color) {
       + '<rect x="3" y="3" width="824" height="1154" fill="none" stroke="' + c + '" stroke-width="3"/>'
       + '<rect x="9" y="9" width="812" height="1142" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
       + '<rect x="13" y="13" width="804" height="1134" fill="none" stroke="' + c + '" stroke-width="0.6" stroke-dasharray="3,3"/>'
-      + '<g fill="none" stroke="' + c + '" stroke-width="1.5">'
-      + '<circle cx="22" cy="22" r="10"/><circle cx="22" cy="22" r="4"/><path d="M22,9 L22,15 M22,29 L22,35 M9,22 L15,22 M29,22 L35,22"/>'
-      + '<circle cx="808" cy="22" r="10"/><circle cx="808" cy="22" r="4"/><path d="M808,9 L808,15 M808,29 L808,35 M795,22 L801,22 M815,22 L821,22"/>'
-      + '<circle cx="22" cy="1138" r="10"/><circle cx="22" cy="1138" r="4"/><path d="M22,1125 L22,1131 M22,1145 L22,1151 M9,1138 L15,1138 M29,1138 L35,1138"/>'
-      + '<circle cx="808" cy="1138" r="10"/><circle cx="808" cy="1138" r="4"/><path d="M808,1125 L808,1131 M808,1145 L808,1151 M795,1138 L801,1138 M815,1138 L821,1138"/>'
+      + '<g fill="none" stroke="' + c + '" stroke-width="1.4">'
+      + '<circle cx="17" cy="17" r="7.5" fill="#fff"/><circle cx="17" cy="17" r="3"/><path d="M17,7 L17,12 M17,22 L17,27 M7,17 L12,17 M22,17 L27,17"/>'
+      + '<circle cx="813" cy="17" r="7.5" fill="#fff"/><circle cx="813" cy="17" r="3"/><path d="M813,7 L813,12 M813,22 L813,27 M803,17 L808,17 M818,17 L823,17"/>'
+      + '<circle cx="17" cy="1143" r="7.5" fill="#fff"/><circle cx="17" cy="1143" r="3"/><path d="M17,1133 L17,1138 M17,1148 L17,1153 M7,1143 L12,1143 M22,1143 L27,1143"/>'
+      + '<circle cx="813" cy="1143" r="7.5" fill="#fff"/><circle cx="813" cy="1143" r="3"/><path d="M813,1133 L813,1138 M813,1148 L813,1153 M803,1143 L808,1143 M818,1143 L823,1143"/>'
       + '</g></svg>';
   } else if (frameStyle === 'hoa_sen') {
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 1160" preserveAspectRatio="none">'
@@ -246,6 +246,201 @@ window.VNPTStudio.buildFrameSvgDataUri = function (frameStyle, color) {
       + '<rect x="12" y="12" width="806" height="1136" fill="none" stroke="' + c + '" stroke-width="1.5"/>'
       + '<path d="M2,18 L18,18 L18,2 M828,18 L812,18 L812,2 M2,1142 L18,1142 L18,1158 M828,1142 L812,1142 L812,1158" fill="none" stroke="' + c + '" stroke-width="2"/>'
       + '</svg>';
+  } else if (frameStyle === 'trong_dong_border') {
+    var topTicks = '', botTicks = '', leftTicks = '', rightTicks = '';
+    for (var tx = 28; tx <= 802; tx += 12) {
+      topTicks += 'M' + tx + ',5 L' + (tx + 6) + ',11 L' + (tx + 12) + ',5 ';
+      botTicks += 'M' + tx + ',1155 L' + (tx + 6) + ',1149 L' + (tx + 12) + ',1155 ';
+    }
+    for (var ty = 28; ty <= 1132; ty += 12) {
+      leftTicks += 'M5,' + ty + ' L11,' + (ty + 6) + ' L5,' + (ty + 12) + ' ';
+      rightTicks += 'M825,' + ty + ' L819,' + (ty + 6) + ' L825,' + (ty + 12) + ' ';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 1160" preserveAspectRatio="none">'
+      + '<rect x="3" y="3" width="824" height="1154" fill="none" stroke="' + c + '" stroke-width="2.4"/>'
+      + '<rect x="12" y="12" width="806" height="1136" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
+      + '<path d="' + topTicks + botTicks + leftTicks + rightTicks + '" fill="none" stroke="' + c + '" stroke-width="1" opacity="0.85"/>'
+      + '<g fill="none" stroke="' + c + '" stroke-width="1.4">'
+      + '<rect x="3" y="3" width="22" height="22" fill="#fff"/><circle cx="14" cy="14" r="6.5"/><circle cx="14" cy="14" r="2.5" fill="' + c + '"/>'
+      + '<rect x="805" y="3" width="22" height="22" fill="#fff"/><circle cx="816" cy="14" r="6.5"/><circle cx="816" cy="14" r="2.5" fill="' + c + '"/>'
+      + '<rect x="3" y="1135" width="22" height="22" fill="#fff"/><circle cx="14" cy="1146" r="6.5"/><circle cx="14" cy="1146" r="2.5" fill="' + c + '"/>'
+      + '<rect x="805" y="1135" width="22" height="22" fill="#fff"/><circle cx="816" cy="1146" r="6.5"/><circle cx="816" cy="1146" r="2.5" fill="' + c + '"/>'
+      + '</g></svg>';
+  } else {
+    return '';
+  }
+  return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+};
+
+// Bộ 6 hoa văn nền giữa hóa đơn chuẩn Việt Nam (SVG vector siêu nhẹ, đồng bộ theo màu khung)
+window.VNPTStudio.WATERMARK_PATTERNS = [
+  { id: 'trong_dong_lac_hong', name: 'Trống đồng Đông Sơn', desc: 'Mặt trời 12 tia, vành răng cưa & Chim Lạc cổ điển' },
+  { id: 'trong_dong_tinh_gian', name: 'Trống đồng 16 tia mảnh', desc: 'Mặt trời 16 tia & hồi văn mảnh, dễ đọc chữ' },
+  { id: 'hoa_sen_cach_dieu', name: 'Hoa sen 12 cánh', desc: 'Đài sen đối xứng sang trọng, hợp doanh nghiệp' },
+  { id: 'guilloche_rosette', name: 'Hoa văn Guilloche', desc: 'Hoa thị đan lưới chuẩn chứng từ ngân hàng / Thuế' },
+  { id: 'hoa_cuc_co_dien', name: 'Hoa văn Cung đình', desc: 'Vòng hoa thị 8 cánh & họa tiết mây cổ điển' },
+  { id: 'sao_nguyet_que', name: 'Sao vàng & Nguyệt quế', desc: 'Trang trọng, hợp cơ quan Nhà nước / Tài sản công' }
+];
+
+window.VNPTStudio.buildWatermarkPatternSvgDataUri = function (patternId, color) {
+  var c = color || '#0d47a1';
+  var svg = '';
+  var i, a;
+
+  if (patternId === 'trong_dong_lac_hong') {
+    var rays = '', chevrons = '', ringDots = '', birds = '', outerZig = '';
+    for (i = 0; i < 12; i++) {
+      a = i * 30;
+      rays += '<polygon points="250,180 241,226 259,226" fill="' + c + '" transform="rotate(' + a + ' 250 250)"/>';
+      rays += '<path d="M250,192 L246,210 L254,210 Z" fill="none" stroke="' + c + '" stroke-width="1.2" transform="rotate(' + (a + 15) + ' 250 250)"/>';
+    }
+    for (i = 0; i < 36; i++) {
+      a = i * 10;
+      chevrons += '<path d="M246,147 L250,136 L254,147" fill="none" stroke="' + c + '" stroke-width="1.3" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    for (i = 0; i < 24; i++) {
+      a = i * 15;
+      ringDots += '<g transform="rotate(' + a + ' 250 250)"><circle cx="250" cy="122" r="5" fill="none" stroke="' + c + '" stroke-width="1.2"/><circle cx="250" cy="122" r="1.6" fill="' + c + '"/></g>';
+    }
+    for (i = 0; i < 8; i++) {
+      a = i * 45;
+      birds += '<g transform="rotate(' + a + ' 250 250)">'
+        + '<path d="M225,84 C234,79 246,79 258,83 C266,85 273,82 280,79 C274,86 266,90 257,90 C248,90 240,88 232,91 Z" fill="' + c + '"/>'
+        + '<path d="M242,81 C246,68 256,64 268,69 C258,72 252,76 249,82 Z" fill="' + c + '" opacity="0.88"/>'
+        + '<path d="M236,88 C230,96 222,98 214,95 C221,93 227,90 232,87 Z" fill="' + c + '" opacity="0.85"/>'
+        + '</g>';
+    }
+    for (i = 0; i < 48; i++) {
+      a = i * 7.5;
+      outerZig += '<path d="M247,42 L250,31 L253,42" fill="none" stroke="' + c + '" stroke-width="1.3" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
+      + '<circle cx="250" cy="250" r="236" fill="none" stroke="' + c + '" stroke-width="3.5"/>'
+      + '<circle cx="250" cy="250" r="228" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
+      + outerZig
+      + '<circle cx="250" cy="250" r="205" fill="none" stroke="' + c + '" stroke-width="2"/>'
+      + '<circle cx="250" cy="250" r="198" fill="none" stroke="' + c + '" stroke-width="1"/>'
+      + birds
+      + '<circle cx="250" cy="250" r="144" fill="none" stroke="' + c + '" stroke-width="2"/>'
+      + '<circle cx="250" cy="250" r="137" fill="none" stroke="' + c + '" stroke-width="1"/>'
+      + ringDots
+      + '<circle cx="250" cy="250" r="118" fill="none" stroke="' + c + '" stroke-width="1.5"/>'
+      + chevrons
+      + '<circle cx="250" cy="250" r="98" fill="none" stroke="' + c + '" stroke-width="2"/>'
+      + '<circle cx="250" cy="250" r="80" fill="none" stroke="' + c + '" stroke-width="1.4"/>'
+      + rays
+      + '<circle cx="250" cy="250" r="30" fill="none" stroke="' + c + '" stroke-width="2.5"/>'
+      + '<circle cx="250" cy="250" r="18" fill="' + c + '"/>'
+      + '</svg>';
+  } else if (patternId === 'trong_dong_tinh_gian') {
+    var r16 = '', ticks = '', frets = '';
+    for (i = 0; i < 16; i++) {
+      a = i * 22.5;
+      r16 += '<polygon points="250,152 244,218 256,218" fill="none" stroke="' + c + '" stroke-width="1.6" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    for (i = 0; i < 64; i++) {
+      a = i * 5.625;
+      ticks += '<line x1="250" y1="62" x2="250" y2="76" stroke="' + c + '" stroke-width="1.2" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    for (i = 0; i < 32; i++) {
+      a = i * 11.25;
+      frets += '<path d="M242,46 L242,34 L254,34 L254,42 L247,42" fill="none" stroke="' + c + '" stroke-width="1.3" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
+      + '<circle cx="250" cy="250" r="234" fill="none" stroke="' + c + '" stroke-width="2.6"/>'
+      + '<circle cx="250" cy="250" r="224" fill="none" stroke="' + c + '" stroke-width="1"/>'
+      + frets
+      + '<circle cx="250" cy="250" r="196" fill="none" stroke="' + c + '" stroke-width="1.6"/>'
+      + ticks
+      + '<circle cx="250" cy="250" r="168" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-dasharray="6,4"/>'
+      + '<circle cx="250" cy="250" r="142" fill="none" stroke="' + c + '" stroke-width="1.8"/>'
+      + '<circle cx="250" cy="250" r="106" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
+      + r16
+      + '<circle cx="250" cy="250" r="32" fill="none" stroke="' + c + '" stroke-width="2"/>'
+      + '<circle cx="250" cy="250" r="14" fill="none" stroke="' + c + '" stroke-width="2"/>'
+      + '<circle cx="250" cy="250" r="5" fill="' + c + '"/>'
+      + '</svg>';
+  } else if (patternId === 'hoa_sen_cach_dieu') {
+    var outerPetals = '', innerPetals = '', lotusRing = '';
+    for (i = 0; i < 12; i++) {
+      a = i * 30;
+      outerPetals += '<path d="M250,56 C278,108 286,162 250,218 C214,162 222,108 250,56 Z" fill="none" stroke="' + c + '" stroke-width="2" transform="rotate(' + a + ' 250 250)"/>';
+      innerPetals += '<path d="M250,114 C268,148 272,184 250,222 C228,184 232,148 250,114 Z" fill="none" stroke="' + c + '" stroke-width="1.6" transform="rotate(' + (a + 15) + ' 250 250)"/>';
+    }
+    for (i = 0; i < 24; i++) {
+      a = i * 15;
+      lotusRing += '<circle cx="250" cy="36" r="4" fill="' + c + '" opacity="0.7" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
+      + '<circle cx="250" cy="250" r="234" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+      + '<circle cx="250" cy="250" r="224" fill="none" stroke="' + c + '" stroke-width="1" stroke-dasharray="4,4"/>'
+      + lotusRing
+      + outerPetals
+      + innerPetals
+      + '<circle cx="250" cy="250" r="36" fill="#fff" stroke="' + c + '" stroke-width="2.2"/>'
+      + '<circle cx="250" cy="250" r="24" fill="none" stroke="' + c + '" stroke-width="1.2" stroke-dasharray="3,3"/>'
+      + '<circle cx="250" cy="250" r="8" fill="' + c + '"/>'
+      + '</svg>';
+  } else if (patternId === 'guilloche_rosette') {
+    var ellipses = '', scallops = '';
+    for (i = 0; i < 18; i++) {
+      a = i * 10;
+      ellipses += '<ellipse cx="250" cy="250" rx="212" ry="74" fill="none" stroke="' + c + '" stroke-width="1.15" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    for (i = 0; i < 36; i++) {
+      a = i * 10;
+      scallops += '<circle cx="250" cy="36" r="14" fill="none" stroke="' + c + '" stroke-width="1.1" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
+      + '<circle cx="250" cy="250" r="234" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+      + scallops
+      + ellipses
+      + '<circle cx="250" cy="250" r="118" fill="none" stroke="' + c + '" stroke-width="1.4"/>'
+      + '<circle cx="250" cy="250" r="56" fill="none" stroke="' + c + '" stroke-width="1.6"/>'
+      + '<circle cx="250" cy="250" r="18" fill="none" stroke="' + c + '" stroke-width="1.4"/>'
+      + '</svg>';
+  } else if (patternId === 'hoa_cuc_co_dien') {
+    var petals8 = '', clouds = '';
+    for (i = 0; i < 8; i++) {
+      a = i * 45;
+      petals8 += '<g transform="rotate(' + a + ' 250 250)">'
+        + '<path d="M250,82 C276,104 282,154 250,210 C218,154 224,104 250,82 Z" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+        + '<path d="M250,104 C264,124 268,158 250,196 C232,158 236,124 250,104 Z" fill="none" stroke="' + c + '" stroke-width="1.1"/>'
+        + '<path d="M214,68 C228,46 272,46 286,68" fill="none" stroke="' + c + '" stroke-width="1.8"/>'
+        + '</g>';
+    }
+    for (i = 0; i < 16; i++) {
+      a = i * 22.5;
+      clouds += '<path d="M236,42 Q250,26 264,42" fill="none" stroke="' + c + '" stroke-width="1.4" transform="rotate(' + a + ' 250 250)"/>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
+      + '<circle cx="250" cy="250" r="236" fill="none" stroke="' + c + '" stroke-width="2.8"/>'
+      + '<circle cx="250" cy="250" r="224" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
+      + clouds
+      + '<circle cx="250" cy="250" r="192" fill="none" stroke="' + c + '" stroke-width="1.5"/>'
+      + petals8
+      + '<circle cx="250" cy="250" r="38" fill="#fff" stroke="' + c + '" stroke-width="2.2"/>'
+      + '<circle cx="250" cy="250" r="22" fill="none" stroke="' + c + '" stroke-width="1.4"/>'
+      + '<circle cx="250" cy="250" r="9" fill="' + c + '"/>'
+      + '</svg>';
+  } else if (patternId === 'sao_nguyet_que') {
+    var leaves = '';
+    for (i = 0; i < 11; i++) {
+      a = -68 + i * 13.6;
+      leaves += '<g transform="rotate(' + a + ' 250 250)">'
+        + '<path d="M74,250 C88,236 106,238 114,250 C106,262 88,264 74,250 Z" fill="' + c + '" opacity="0.82"/>'
+        + '<path d="M426,250 C412,236 394,238 386,250 C394,262 412,264 426,250 Z" fill="' + c + '" opacity="0.82"/>'
+        + '</g>';
+    }
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">'
+      + '<circle cx="250" cy="250" r="232" fill="none" stroke="' + c + '" stroke-width="3"/>'
+      + '<circle cx="250" cy="250" r="222" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
+      + '<circle cx="250" cy="250" r="158" fill="none" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="5,4"/>'
+      + leaves
+      + '<path d="M180,404 C218,430 282,430 320,404" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>'
+      + '<polygon points="250,126 278,208 364,208 294,258 320,340 250,290 180,340 206,258 136,208 222,208" fill="none" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/>'
+      + '<polygon points="250,152 271,214 336,214 283,252 303,314 250,276 197,314 217,252 164,214 229,214" fill="' + c + '" opacity="0.28"/>'
+      + '</svg>';
   } else {
     return '';
   }
@@ -261,6 +456,7 @@ window.VNPTStudio.FRAME_STYLES = [
   { id: 'vnpt_modern', label: 'Khung góc nhấn hiện đại (SVG)' },
   { id: 'royal_corner', label: 'Khung ô góc truyền thống (SVG)' },
   { id: 'trong_dong', label: 'Hoa văn Trống đồng góc (SVG)' },
+  { id: 'trong_dong_border', label: 'Hoa văn Trống đồng chạy viền 4 cạnh (SVG)' },
   { id: 'hoa_sen', label: 'Hoa văn Hoa sen góc (SVG)' },
   { id: 'gold_double', label: 'Khung chỉ kép trang trọng (SVG)' },
   { id: 'custom_image', label: 'Ảnh khung viền tự tải lên' }
@@ -541,10 +737,13 @@ window.VNPTStudio.DEFAULT_CONFIG = {
   logoHeightPx: 80,
 
   // Hình nền giữa hóa đơn (Watermark)
-  watermarkMode: 'text',         // none | text | image
+  watermarkMode: 'text',         // none | text | pattern | image
   watermarkText: 'CÔNG TY ABC',
   watermarkColor: '#0d47a1',
   watermarkAngle: 0,             // 0 | -20 | -35
+  watermarkPattern: 'trong_dong_lac_hong', // Hoa văn nền tùy chọn (không mặc định)
+  watermarkPatternSyncFrame: true,         // Đồng bộ màu hoa văn theo màu khung viền
+  watermarkPatternColor: '#0d47a1',
   watermarkOpacity: 0.12,
   watermarkSizePx: 460,
   watermarkImageBase64: '',

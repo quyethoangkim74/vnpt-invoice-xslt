@@ -884,7 +884,7 @@ window.VNPTStudio = window.VNPTStudio || {};
     var f = paper.isThermal ? 'single' : (cfg.frameStyle || 'single');
     var svgUri = '';
 
-    if (f === 'ornate_classic' || f === 'vnpt_modern' || f === 'royal_corner' || f === 'trong_dong' || f === 'hoa_sen' || f === 'gold_double') {
+    if (f === 'ornate_classic' || f === 'vnpt_modern' || f === 'royal_corner' || f === 'trong_dong' || f === 'trong_dong_border' || f === 'hoa_sen' || f === 'gold_double') {
       svgUri = ns.buildFrameSvgDataUri(f, bc);
     } else if (f === 'custom_image' && cfg.customFrameBase64) {
       svgUri = cfg.customFrameBase64;
@@ -900,7 +900,7 @@ window.VNPTStudio = window.VNPTStudio || {};
     if (svgUri) {
       return '\t\t\t\t\t.BTN-VATTEMP .BTN-VATBound.BTN-paged-bound {\n'
         + '\t\t\t\t\tborder: none;\n'
-        + '\t\t\t\t\tpadding: 14px 16px 14px 16px;\n'
+        + '\t\t\t\t\tpadding: 16px 18px 18px 18px;\n'
         + '\t\t\t\t\tbackground-image: url(' + svgUri + ');\n'
         + '\t\t\t\t\tbackground-position: 0 0;\n'
         + '\t\t\t\t\tbackground-repeat: no-repeat;\n'
@@ -1148,6 +1148,11 @@ window.VNPTStudio = window.VNPTStudio || {};
     if (!paper.isThermal) {
       if (cfg.watermarkMode === 'image' && cfg.watermarkImageBase64) {
         wmUri = cfg.watermarkImageBase64;
+      } else if (cfg.watermarkMode === 'pattern' && ns.buildWatermarkPatternSvgDataUri) {
+        var patColor = (cfg.watermarkPatternSyncFrame !== false)
+          ? borderColor
+          : safeColor(cfg.watermarkPatternColor, borderColor);
+        wmUri = ns.buildWatermarkPatternSvgDataUri(cfg.watermarkPattern || 'trong_dong_lac_hong', patColor);
       } else if (cfg.watermarkMode === 'text' && cfg.watermarkText) {
         wmUri = buildTextWatermarkUri(cfg);
       }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VNPT E-Invoice XSLT Studio — Thiết kế mẫu hóa đơn chuẩn Thuế</title>
-  <link rel="stylesheet" href="css/studio.css?v=20261230e" />
+  <link rel="stylesheet" href="css/studio.css?v=20261230f" />
 </head>
 <body>
   <header class="topbar">
@@ -336,8 +336,26 @@
               <select id="watermarkMode">
                 <option value="none">Không dùng hình nền</option>
                 <option value="text">Tạo Watermark từ chữ (nhẹ &amp; nét)</option>
+                <option value="pattern">Hoa văn Trống đồng / Cổ điển (SVG — tùy chọn)</option>
                 <option value="image">Tải ảnh hình nền riêng (PNG/JPG)</option>
               </select>
+            </div>
+            <div id="wmPatternControls" style="display:none">
+              <div class="field">
+                <label class="lbl">Chọn mẫu hoa văn nền giữa hóa đơn</label>
+                <div class="wm-pattern-grid" id="wmPatternGrid"></div>
+              </div>
+              <div class="toggle-row">
+                <label for="watermarkPatternSyncFrame">Tự động đồng bộ màu theo màu khung viền hóa đơn</label>
+                <input type="checkbox" id="watermarkPatternSyncFrame" />
+              </div>
+              <div class="field" id="wmPatternColorRow" style="display:none">
+                <label class="lbl">Màu hoa văn nền riêng</label>
+                <div class="color-row">
+                  <input type="color" id="watermarkPatternColor" />
+                  <input type="text" id="watermarkPatternColorHex" />
+                </div>
+              </div>
             </div>
             <div id="wmTextControls">
               <div class="field">
@@ -726,10 +744,10 @@
     </div>
   </div>
 
-  <script src="js/presets.js?v=20261230e"></script>
-  <script src="js/sample-xml.js?v=20261230e"></script>
-  <script src="js/xslt-compiler.js?v=20261230e"></script>
-  <script src="js/preview-renderer.js?v=20261230e"></script>
-  <script src="js/app.js?v=20261230e"></script>
+  <script src="js/presets.js?v=20261230f"></script>
+  <script src="js/sample-xml.js?v=20261230f"></script>
+  <script src="js/xslt-compiler.js?v=20261230f"></script>
+  <script src="js/preview-renderer.js?v=20261230f"></script>
+  <script src="js/app.js?v=20261230f"></script>
 </body>
 </html>
