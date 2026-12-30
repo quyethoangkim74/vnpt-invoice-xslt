@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VNPT E-Invoice XSLT Studio — Thiết kế mẫu hóa đơn chuẩn Thuế</title>
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-badge">VNPT</div>
+      <div>
+        <div class="brand-title">VNPT E-Invoice XSLT Studio v2</div>
+        <div class="brand-sub">Thiết kế mẫu hóa đơn điện tử chuẩn NĐ 123 / TT 78 / NĐ 70 — Xuất XSLT 1.0 &amp; PDF duyệt mẫu</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="validBadge" class="status-pill" title="Nhấn để xem bảng kiểm tra chuẩn Thuế &amp; VNPT">✓ Chuẩn XSLT 1.0</span>
+      <button class="btn btn-dark" id="btnSavedLibrary" title="Mở kho mẫu khách hàng đã lưu trên trình duyệt">Kho mẫu (<span id="savedCountBadge">0</span>)</button>
+      <input type="file" id="importJsonInput" accept=".json" style="display:none" />
+      <button class="btn btn-dark" id="btnImportJson" title="Mở lại file thiết kế .json đã lưu">Mở .JSON</button>
+      <button class="btn btn-dark" id="btnExportJson" title="Lưu cấu hình thiết kế + thông tin KH dạng .json">Lưu .JSON</button>
+      <button class="btn btn-dark" id="btnViewCode">Xem XSLT</button>
+      <button class="btn btn-dark" id="btnPrintPdf" title="In hoặc lưu PDF bản mẫu sạch gửi khách hàng duyệt">PDF mẫu</button>
+      <button class="btn btn-dark" id="btnApprovalPack" title="Xuất bộ hồ sơ duyệt mẫu 3 trạng thái (Chuẩn + Nháp + Hủy + Khung ký duyệt)">Bộ duyệt mẫu</button>
+      <button class="btn btn-primary" id="btnExportXslt">⬇ Xuất .XSLT</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Bảng điều khiển bên trái -->
+    <aside class="sidebar">
+      <nav class="tabs" id="sidebarTabs">
+        <button class="tab-btn active" data-tab="tab-basic">Mẫu &amp; Giấy</button>
+        <button class="tab-btn" data-tab="tab-customer">Khách hàng</button>
+        <button class="tab-btn" data-tab="tab-style">Khung &amp; Màu</button>
+        <button class="tab-btn" data-tab="tab-brand">Logo &amp; Nền</button>
+        <button class="tab-btn" data-tab="tab-layout">Bố cục</button>
+        <button class="tab-btn" data-tab="tab-page">Phân trang</button>
+      </nav>
+
+      <div class="tab-content">
+        <!-- TAB 1: Mẫu & Khổ giấy -->
+        <section class="tab-pane active" id="tab-basic">
+          <div class="section">
+            <h3 class="section-title">Chọn nhanh mẫu dựng sẵn</h3>
+            <div class="preset-grid" id="presetGrid"></div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Ngôn ngữ hiển thị trên mẫu</h3>
+            <div class="seg-control" style="width:100%;display:flex;" id="langSwitchSidebar">
+              <button type="button" class="seg-btn" data-bilingual="false" style="flex:1">Chỉ Tiếng Việt</button>
+              <button type="button" class="seg-btn active" data-bilingual="true" style="flex:1">Song ngữ Việt – Anh</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Loại hóa đơn / Chứng từ chuẩn Thuế</h3>
+            <div class="choice-list" id="invoiceTypeList"></div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Khổ giấy in (A4 / A5 / K80)</h3>
+            <div class="choice-list" id="paperSizeList"></div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Thông tin tệp xuất</h3>
+            <div class="field">
+              <label class="lbl" for="templateName">Tên mẫu (tên file .xslt / .json)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="templateName" />
+                <button type="button" class="btn btn-outline btn-sm" id="btnAutoName" title="Đặt tên chuẩn theo MST + Loại mẫu + Khổ giấy">Theo MST</button>
+              </div>
+            </div>
+            <div class="tax-lock-note">
+              <strong>Chuẩn hóa đơn điện tử Thuế (NĐ 123 / NĐ 70):</strong> Mọi trường bắt buộc, dòng Thay thế/Điều chỉnh, Ngoại tệ, Chiết khấu, Mã ĐVQHNS, Chữ ký số &amp; Mã CQT đều được gắn đúng chuẩn XPath của VNPT.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Thông tin Khách hàng (Xem thử & Xuất PDF duyệt mẫu) -->
+        <section class="tab-pane" id="tab-customer">
+          <div class="demo-note">
+            <strong>Lưu ý cho Kinh doanh &amp; Khách hàng:</strong> Thông tin nhập tại đây dùng để dựng bản xem trước và xuất <b>PDF duyệt mẫu</b> mang đúng tên doanh nghiệp khách hàng. File <b>.XSLT</b> xuất ra vẫn đọc dữ liệu động 100% từ hệ thống VNPT khi phát hành.
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Thông tin doanh nghiệp (Người bán)</h3>
+            <div class="field">
+              <label class="lbl" for="demoCompanyName">Tên công ty / Đơn vị</label>
+              <input type="text" id="demoCompanyName" placeholder="VD: CÔNG TY TNHH ABC" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="lbl" for="demoTaxCode">Mã số thuế (MST)</label>
+                <input type="text" id="demoTaxCode" placeholder="VD: 0106869738" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="demoSerialPrefix">Ký hiệu mẫu thử</label>
+                <input type="text" id="demoSerialPrefix" placeholder="VD: C26TAB" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="lbl" for="demoAddress">Địa chỉ trụ sở</label>
+              <textarea id="demoAddress" rows="2"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="lbl" for="demoPhone">Điện thoại</label>
+                <input type="text" id="demoPhone" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="demoFax">Số Fax</label>
+                <input type="text" id="demoFax" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="lbl" for="demoEmail">Email</label>
+                <input type="text" id="demoEmail" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="demoWebsite">Website</label>
+                <input type="text" id="demoWebsite" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="lbl" for="demoBankAccount">Số tài khoản ngân hàng</label>
+              <input type="text" id="demoBankAccount" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="demoBankName">Tên ngân hàng</label>
+              <input type="text" id="demoBankName" />
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSyncBrandFromCustomer" style="width:100%;justify-content:center;">
+              ✨ Đồng bộ Watermark chữ &amp; tên file .XSLT theo doanh nghiệp này
+            </button>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Ngành nghề dữ liệu mẫu</h3>
+            <div class="field">
+              <label class="lbl" for="demoIndustry">Chọn nhóm hàng hóa mô phỏng cho đúng lĩnh vực khách hàng</label>
+              <select id="demoIndustry"></select>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Khung & Màu -->
+        <section class="tab-pane" id="tab-style">
+          <div class="section">
+            <h3 class="section-title">Phối màu thương hiệu nhanh (1 click)</h3>
+            <div class="theme-grid" id="colorThemeGrid"></div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Khung viền hóa đơn</h3>
+            <div class="field">
+              <label class="lbl" for="frameStyle">Kiểu khung viền (gồm hoa văn Việt Nam SVG)</label>
+              <select id="frameStyle"></select>
+            </div>
+            <div class="field" id="customFrameBox" style="display:none">
+              <label class="lbl">Tải ảnh khung viền riêng (PNG/SVG)</label>
+              <div class="upload-box">
+                <input type="file" id="customFrameInput" accept="image/png,image/jpeg,image/svg+xml" />
+                <img id="customFramePreview" class="upload-preview" style="display:none" alt="Khung viền" />
+                <button type="button" class="btn btn-sm btn-danger-ghost" id="btnClearFrame" style="display:none">Xóa khung</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="lbl">Độ dày viền (cho khung nét đơn/đôi/bo góc)</label>
+              <div class="range-row">
+                <input type="range" id="frameWidthPx" min="1" max="6" step="1" />
+                <span class="range-val" id="frameWidthPxVal">2px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Font chữ, Cỡ chữ &amp; Kiểu bảng</h3>
+            <div class="field">
+              <label class="lbl" for="fontFamily">Font chữ chuẩn in PDF (tương thích Windows &amp; HST Linux)</label>
+              <select id="fontFamily">
+                <option value="Times New Roman">Times New Roman (Truyền thống — Serif)</option>
+                <option value="Arial">Arial (Hiện đại, dễ đọc — Sans)</option>
+                <option value="Tahoma">Tahoma (Gọn nét, hợp khổ A5/K80)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lbl">Tinh chỉnh cỡ chữ tổng thể</label>
+              <div class="range-row">
+                <input type="range" id="fontSizeDelta" min="-1.5" max="2" step="0.5" />
+                <span class="range-val" id="fontSizeDeltaVal">0pt</span>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="lbl" for="tableStyle">Kiểu kẻ bảng hàng hóa</label>
+                <select id="tableStyle"></select>
+              </div>
+              <div class="field">
+                <label class="lbl" for="tableBorderWidth">Độ dày nét kẻ bảng</label>
+                <select id="tableBorderWidth">
+                  <option value="1">Mảnh chuẩn (1px)</option>
+                  <option value="1.5">Đậm sắc nét (1.5px)</option>
+                </select>
+              </div>
+            </div>
+            <div class="toggle-row" style="margin-bottom:6px;">
+              <label for="highlightGrandTotal">Tô nền nhấn dòng "Tổng cộng tiền thanh toán"</label>
+              <input type="checkbox" id="highlightGrandTotal" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label class="lbl">Màu tiêu đề chính</label>
+                <div class="color-row">
+                  <input type="color" id="primaryColor" />
+                  <input type="text" id="primaryColorHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Màu khung viền</label>
+                <div class="color-row">
+                  <input type="color" id="borderColor" />
+                  <input type="text" id="borderColorHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Màu kẻ bảng</label>
+                <div class="color-row">
+                  <input type="color" id="tableBorderColor" />
+                  <input type="text" id="tableBorderColorHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Màu số hóa đơn</label>
+                <div class="color-row">
+                  <input type="color" id="invoiceNoColor" />
+                  <input type="text" id="invoiceNoColorHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Nền tiêu đề bảng</label>
+                <div class="color-row">
+                  <input type="color" id="tableHeaderBg" />
+                  <input type="text" id="tableHeaderBgHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Chữ tiêu đề bảng</label>
+                <div class="color-row">
+                  <input type="color" id="tableHeaderText" />
+                  <input type="text" id="tableHeaderTextHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Màu chữ tiêu đề mục</label>
+                <div class="color-row">
+                  <input type="color" id="labelColor" />
+                  <input type="text" id="labelColorHex" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Màu chữ nội dung</label>
+                <div class="color-row">
+                  <input type="color" id="contentColor" />
+                  <input type="text" id="contentColorHex" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9;">
+              <div class="toggle-row">
+                <label for="boldSellerLabels">Bôi đen (in đậm) tiêu đề thông tin Người bán</label>
+                <input type="checkbox" id="boldSellerLabels" />
+              </div>
+              <div class="toggle-row">
+                <label for="boldBuyerLabels">Bôi đen (in đậm) tiêu đề thông tin Người mua</label>
+                <input type="checkbox" id="boldBuyerLabels" />
+              </div>
+              <div class="toggle-row">
+                <label for="boldBuyerCompany">In đậm Tên đơn vị &amp; MST người mua</label>
+                <input type="checkbox" id="boldBuyerCompany" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Logo & Hình nền -->
+        <section class="tab-pane" id="tab-brand">
+          <div class="section">
+            <h3 class="section-title">Logo doanh nghiệp</h3>
+            <div class="toggle-row">
+              <label for="showLogo">Hiển thị vùng Logo</label>
+              <input type="checkbox" id="showLogo" />
+            </div>
+            <div id="logoControls">
+              <div class="field">
+                <div class="upload-box">
+                  <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                  <img id="logoPreview" class="upload-preview" style="display:none" alt="Logo" />
+                  <div class="hint">Tự động nén ảnh nhẹ dưới 60KB trước khi nhúng Base64 vào XSLT.</div>
+                  <button type="button" class="btn btn-sm btn-danger-ghost" id="btnClearLogo" style="display:none;margin-top:6px">Xóa logo</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl" for="logoPosition">Vị trí logo (với bố cục 2 tầng)</label>
+                <select id="logoPosition">
+                  <option value="left">Bên trái thông tin người bán</option>
+                  <option value="right">Bên phải thông tin người bán</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="lbl">Chiều rộng logo</label>
+                <div class="range-row">
+                  <input type="range" id="logoWidthPx" min="50" max="220" step="5" />
+                  <span class="range-val" id="logoWidthPxVal">130px</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Chiều cao logo</label>
+                <div class="range-row">
+                  <input type="range" id="logoHeightPx" min="35" max="140" step="5" />
+                  <span class="range-val" id="logoHeightPxVal">80px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Hình nền giữa hóa đơn (Watermark)</h3>
+            <div class="field">
+              <label class="lbl" for="watermarkMode">Chế độ hình nền</label>
+              <select id="watermarkMode">
+                <option value="none">Không dùng hình nền</option>
+                <option value="text">Tạo Watermark từ chữ (nhẹ &amp; nét)</option>
+                <option value="image">Tải ảnh hình nền riêng (PNG/JPG)</option>
+              </select>
+            </div>
+            <div id="wmTextControls">
+              <div class="field">
+                <label class="lbl" for="watermarkText">Nội dung chữ hình nền</label>
+                <input type="text" id="watermarkText" placeholder="VD: CÔNG TY ABC" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="lbl">Màu chữ nền</label>
+                  <div class="color-row">
+                    <input type="color" id="watermarkColor" />
+                    <input type="text" id="watermarkColorHex" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="lbl" for="watermarkAngle">Góc nghiêng</label>
+                  <select id="watermarkAngle">
+                    <option value="0">Ngang (0°)</option>
+                    <option value="-20">Nghiêng nhẹ (-20°)</option>
+                    <option value="-35">Chéo (-35°)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="wmImageControls" style="display:none">
+              <div class="field">
+                <div class="upload-box">
+                  <input type="file" id="wmImageInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                  <img id="wmImagePreview" class="upload-preview" style="display:none" alt="Watermark" />
+                  <div class="hint">Ảnh tự nén tối ưu để không làm nặng file XSLT.</div>
+                  <button type="button" class="btn btn-sm btn-danger-ghost" id="btnClearWm" style="display:none;margin-top:6px">Xóa ảnh nền</button>
+                </div>
+              </div>
+            </div>
+            <div id="wmCommonControls">
+              <div class="field">
+                <label class="lbl">Độ mờ (Opacity)</label>
+                <div class="range-row">
+                  <input type="range" id="watermarkOpacity" min="0.04" max="0.45" step="0.02" />
+                  <span class="range-val" id="watermarkOpacityVal">12%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Kích thước hình nền</label>
+                <div class="range-row">
+                  <input type="range" id="watermarkSizePx" min="180" max="680" step="10" />
+                  <span class="range-val" id="watermarkSizePxVal">460px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Ảnh Banner đầu trang (Letterhead)</h3>
+            <div class="upload-box">
+              <input type="file" id="headerBannerInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+              <img id="headerBannerPreview" class="upload-preview" style="display:none" alt="Banner" />
+              <div class="hint">Tùy chọn chèn dải ảnh tiêu đề công ty (letterhead) ngang phía trên đầu hóa đơn.</div>
+              <button type="button" class="btn btn-sm btn-danger-ghost" id="btnClearBanner" style="display:none;margin-top:6px">Xóa ảnh banner</button>
+            </div>
+            <div class="field" id="headerBannerHeightRow" style="display:none;margin-top:8px;">
+              <label class="lbl">Chiều cao tối đa Banner</label>
+              <div class="range-row">
+                <input type="range" id="headerBannerHeightPx" min="40" max="150" step="4" />
+                <span class="range-val" id="headerBannerHeightPxVal">72px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Mã QR chuyển khoản VietQR (api.vietqr.io)</h3>
+            <div class="toggle-row">
+              <label for="showVietQr">Hiện mã QR chuyển khoản thanh toán VietQR</label>
+              <input type="checkbox" id="showVietQr" />
+            </div>
+            <div id="vietQrControls" style="display:none;margin-top:6px;">
+              <div class="field">
+                <label class="lbl" for="vietQrBankId">Ngân hàng thụ hưởng (chuẩn VietQR)</label>
+                <select id="vietQrBankId"></select>
+              </div>
+              <div class="field">
+                <label class="lbl" for="vietQrAccountNo">Số tài khoản nhận tiền (để trống = lấy tự động từ XML)</label>
+                <input type="text" id="vietQrAccountNo" placeholder="VD: 111000108013" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="vietQrAccountName">Tên chủ tài khoản (không dấu IN HOA)</label>
+                <input type="text" id="vietQrAccountName" placeholder="VD: CONG TY CO PHAN ABC" />
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btnSyncVietQrFromCustomer" style="width:100%;justify-content:center;margin-bottom:8px;">
+                🔄 Lấy STK &amp; Tên công ty từ tab Khách hàng
+              </button>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="lbl" for="vietQrTemplate">Kiểu hiển thị QR</label>
+                  <select id="vietQrTemplate">
+                    <option value="compact2">Compact 2 (QR + STK + Tiền)</option>
+                    <option value="compact">Compact (QR + Logo NH)</option>
+                    <option value="qr_only">Chỉ mã QR (Gọn nhất)</option>
+                    <option value="print">Print (Đầy đủ để in)</option>
+                    <option value="custom">Mã mẫu riêng (VD: gfo2QF9)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="lbl" for="vietQrPosition">Vị trí đặt VietQR</label>
+                  <select id="vietQrPosition">
+                    <option value="footer_lookup">Góc phải cuối trang (Tra cứu)</option>
+                    <option value="footer_center">Giữa 2 ô chữ ký</option>
+                    <option value="header_right">Góc phải phần Người bán</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" id="vietQrCustomTplRow" style="display:none;">
+                <label class="lbl" for="vietQrCustomTemplate">Mã template VietQR tùy chỉnh</label>
+                <input type="text" id="vietQrCustomTemplate" placeholder="VD: gfo2QF9" />
+              </div>
+              <div class="field">
+                <label class="lbl" for="vietQrAddInfoPrefix">Tiền tố nội dung chuyển khoản</label>
+                <input type="text" id="vietQrAddInfoPrefix" placeholder="VD: HD So " />
+                <div class="hint">Tự ghép thành: <code>HD So {SHDon} KH {KHHDon}</code> và số tiền <code>{TgTTTBSo}</code>.</div>
+              </div>
+              <div class="field">
+                <label class="lbl">Chiều cao ảnh VietQR</label>
+                <div class="range-row">
+                  <input type="range" id="vietQrHeightPx" min="70" max="155" step="5" />
+                  <span class="range-val" id="vietQrHeightPxVal">115px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Dấu trạng thái (Hóa đơn nháp / Hủy)</h3>
+            <div class="toggle-row">
+              <label for="showDraftStamp">Tự đóng dấu "HÓA ĐƠN NHÁP" khi chưa phát hành / chưa ký / lỗi</label>
+              <input type="checkbox" id="showDraftStamp" />
+            </div>
+            <div class="toggle-row" id="draftMccqtRow">
+              <label for="draftWhenMissingMccqt">Đóng dấu Nháp nếu HĐ có mã (1C/2C) chưa có mã CQT (phát hành lỗi)</label>
+              <input type="checkbox" id="draftWhenMissingMccqt" />
+            </div>
+            <div class="hint" style="margin-top:4px;">Dấu <b>HÓA ĐƠN ĐÃ HỦY</b> luôn tự động hiển thị ưu tiên khi hóa đơn bị hủy (<code>Invcancel</code>).</div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Bố cục & Cột -->
+        <section class="tab-pane" id="tab-layout">
+          <div class="section">
+            <h3 class="section-title">Bố cục phần đầu hóa đơn</h3>
+            <div class="choice-list" id="headerLayoutList"></div>
+          </div>
+
+          <div class="section">
+            <div class="dnd-head">
+              <h3 class="section-title" style="margin:0;">Sắp xếp dòng Người bán (Kéo thả / Ghép hàng)</h3>
+              <button type="button" class="dnd-btn" id="btnResetSellerFields" title="Khôi phục thứ tự mặc định">Mặc định</button>
+            </div>
+            <div class="hint" style="margin-bottom:6px;">Kéo <b>⠿</b> hoặc bấm <b>▲/▼</b> để đổi vị trí; bấm <b>⇄ Cùng hàng</b> để ghép 2 mục chung 1 dòng (tự chia 2 cột đều, không rớt hàng).</div>
+            <div class="dnd-list" id="sellerDndList"></div>
+          </div>
+
+          <div class="section">
+            <div class="dnd-head">
+              <h3 class="section-title" style="margin:0;">Sắp xếp dòng Người mua (Kéo thả / Ghép hàng)</h3>
+              <button type="button" class="dnd-btn" id="btnResetBuyerFields" title="Khôi phục thứ tự mặc định">Mặc định</button>
+            </div>
+            <div class="dnd-list" id="buyerDndList"></div>
+
+            <div class="sub-card">
+              <div class="lbl" style="margin-bottom:5px;">Cấu hình 2 Trường bổ sung Người mua (đọc từ <code>TTKhac</code>)</div>
+              <div class="grid-2">
+                <div class="field"><label class="lbl">Nhãn mục 1</label><input type="text" id="buyerCustom1LabelVi" placeholder="Số hợp đồng" /></div>
+                <div class="field"><label class="lbl">Thẻ TTruong 1</label><input type="text" id="buyerCustom1Tag" placeholder="SoHopDong" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field" style="margin-bottom:0;"><label class="lbl">Nhãn mục 2</label><input type="text" id="buyerCustom2LabelVi" placeholder="Mã khách hàng" /></div>
+                <div class="field" style="margin-bottom:0;"><label class="lbl">Thẻ TTruong 2</label><input type="text" id="buyerCustom2Tag" placeholder="MaKH" /></div>
+              </div>
+            </div>
+
+            <div style="margin-top:8px;padding-top:6px;border-top:1px solid #f1f5f9;">
+              <div class="toggle-row">
+                <label for="showQrBox">Hiển thị khung Mã QR tra cứu chuẩn Tổng cục Thuế</label>
+                <input type="checkbox" id="showQrBox" />
+              </div>
+              <div class="toggle-row">
+                <label for="hideEmptyMccqt">Tự ẩn dòng "Mã cơ quan thuế" nếu là hóa đơn không mã</label>
+                <input type="checkbox" id="hideEmptyMccqt" />
+              </div>
+              <div class="toggle-row" id="salesVatToggleRow" style="display:none">
+                <label for="showSalesVatRow">Hiện dòng Thuế suất &amp; Tiền thuế (HĐ Bán hàng 1 thuế)</label>
+                <input type="checkbox" id="showSalesVatRow" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Cột bảng hàng hóa, Cột ngành (TTKhac) &amp; Số lẻ</h3>
+            <div class="toggle-row">
+              <label for="showCodeCol">Thêm cột Mã hàng (MHHDVu)</label>
+              <input type="checkbox" id="showCodeCol" />
+            </div>
+            <div class="toggle-row">
+              <label for="showDiscountCol">Thêm cột Chiết khấu (STCKhau)</label>
+              <input type="checkbox" id="showDiscountCol" />
+            </div>
+            <div class="field" style="margin-top:6px;">
+              <label class="lbl" for="decimalPlaces">Số chữ số thập phân (Số lượng / Đơn giá)</label>
+              <select id="decimalPlaces">
+                <option value="0">Làm tròn nguyên (0 số lẻ — VD: 1.250.000)</option>
+                <option value="2">Tối đa 2 số lẻ (Mặc định — VD: 12,5 / 420,5)</option>
+                <option value="3">Tối đa 3 số lẻ (Xăng dầu / Cân nặng — VD: 12,345)</option>
+                <option value="4">Tối đa 4 số lẻ (Ngoại tệ / Vật tư chính xác)</option>
+              </select>
+            </div>
+            <div class="sub-card">
+              <div class="lbl" style="margin-bottom:5px;">Cột mở rộng theo ngành (đọc từ <code>HHDVu/TTKhac</code>)</div>
+              <div class="chip-row">
+                <button type="button" class="chip-btn" data-col-preset="pharma">💊 Dược phẩm (Số lô + Hạn dùng)</button>
+                <button type="button" class="chip-btn" data-col-preset="garage">🚚 Vận tải/Gara (Biển số xe)</button>
+                <button type="button" class="chip-btn" data-col-preset="hotel">🏨 Khách sạn (Số phòng + Ngày)</button>
+              </div>
+              <div class="toggle-row">
+                <label for="customCol1Enabled">Bật Cột mở rộng 1</label>
+                <input type="checkbox" id="customCol1Enabled" />
+              </div>
+              <div class="grid-2" id="customCol1Fields" style="display:none;">
+                <div class="field"><label class="lbl">Tên cột 1</label><input type="text" id="customCol1LabelVi" placeholder="Số lô" /></div>
+                <div class="field"><label class="lbl">Thẻ TTruong 1</label><input type="text" id="customCol1Tag" placeholder="SoLo" /></div>
+              </div>
+              <div class="toggle-row">
+                <label for="customCol2Enabled">Bật Cột mở rộng 2</label>
+                <input type="checkbox" id="customCol2Enabled" />
+              </div>
+              <div class="grid-2" id="customCol2Fields" style="display:none;">
+                <div class="field" style="margin-bottom:0;"><label class="lbl">Tên cột 2</label><input type="text" id="customCol2LabelVi" placeholder="Hạn dùng" /></div>
+                <div class="field" style="margin-bottom:0;"><label class="lbl">Thẻ TTruong 2</label><input type="text" id="customCol2Tag" placeholder="HanDung" /></div>
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px;">
+              <label class="lbl">Nới rộng cột Tên hàng hóa ↔ Cột Số tiền</label>
+              <div class="range-row">
+                <input type="range" id="colNameBonusPx" min="-40" max="60" step="5" />
+                <span class="range-val" id="colNameBonusPxVal">0px</span>
+              </div>
+              <div class="hint">Kéo sang phải nếu tên hàng dài; kéo sang trái nếu đơn giá/thành tiền lên hàng tỷ.</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Dòng nhà cung cấp, Tra cứu &amp; Chân trang riêng</h3>
+            <div class="toggle-row">
+              <label for="showBrandLine">Hiện dòng bản quyền VNPT trên đầu trang</label>
+              <input type="checkbox" id="showBrandLine" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="brandText">Nội dung dòng nhà cung cấp</label>
+              <textarea id="brandText" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label class="lbl" for="lookupDomainSuffix">Đuôi tên miền tra cứu</label>
+              <input type="text" id="lookupDomainSuffix" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="footerCustomNote">Dòng ghi chú chân trang riêng (tùy chọn)</label>
+              <input type="text" id="footerCustomNote" placeholder="VD: Hotline CSKH: 1900 1234 — Cảm ơn Quý khách đã sử dụng dịch vụ!" />
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Phân trang -->
+        <section class="tab-pane" id="tab-page">
+          <div class="section">
+            <h3 class="section-title">Phân trang thông minh theo chiều cao</h3>
+            <div class="toggle-row">
+              <label for="autoPaginate">Tự động ngắt trang khi đầy (đo chiều cao thật từng dòng)</label>
+              <input type="checkbox" id="autoPaginate" />
+            </div>
+            <div class="toggle-row">
+              <label for="fillFullPage">Tự giãn đầy khung chuẩn khổ giấy A4/A5 khi ít dòng (chèn dòng trống vừa khít trang)</label>
+              <input type="checkbox" id="fillFullPage" />
+            </div>
+            <div class="toggle-row">
+              <label for="repeatHeaderAllPages">Lặp lại toàn bộ phần đầu (Người bán, Tiêu đề, Người mua) trên mọi trang</label>
+              <input type="checkbox" id="repeatHeaderAllPages" />
+            </div>
+            <div class="toggle-row">
+              <label for="addEmptyRowOnSummaryPage">Trang cuối hết hàng hóa: vẫn vẽ khung sản phẩm kèm 1 dòng trống chuẩn form</label>
+              <input type="checkbox" id="addEmptyRowOnSummaryPage" />
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Tinh chỉnh mật độ trang</h3>
+            <div class="field">
+              <label class="lbl">Số dòng tối thiểu trên hóa đơn 1 trang (khi tắt tự giãn đầy)</label>
+              <div class="range-row">
+                <input type="range" id="minEmptyRowsSinglePage" min="0" max="15" step="1" />
+                <span class="range-val" id="minEmptyRowsSinglePageVal">0</span>
+              </div>
+              <div class="hint">Khi bật "Tự giãn đầy khung", số dòng trống sẽ tự tính vừa khít chuẩn A4/A5.</div>
+            </div>
+            <div class="field">
+              <label class="lbl" for="maxPageHeightOverride">Chiều cao tối đa 1 trang (px — để 0 = tự động theo A4/A5)</label>
+              <input type="number" id="maxPageHeightOverride" min="0" max="2000" step="10" />
+              <div class="hint" id="maxHeightHint">Mặc định hiện tại: 1215px cho A4 Dọc.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Khung xem trước bên phải -->
+    <section class="preview-pane">
+      <div class="preview-bar">
+        <div class="preview-group">
+          <label for="scenarioSelect" style="font-weight:600;color:#334155;">Dữ liệu thử:</label>
+          <select id="scenarioSelect"></select>
+          <input type="file" id="uploadXmlInput" accept=".xml" style="display:none" />
+          <button class="btn btn-outline btn-sm" id="btnUploadXml">Thử XML thật...</button>
+          <button class="btn btn-sm btn-danger-ghost" id="btnClearXml" style="display:none">Bỏ XML thật</button>
+          <div class="seg-control" id="langSwitchTop" title="Chuyển nhanh ngôn ngữ trên hóa đơn">
+            <button type="button" class="seg-btn" data-bilingual="false">Tiếng Việt</button>
+            <button type="button" class="seg-btn active" data-bilingual="true">Song ngữ</button>
+          </div>
+        </div>
+        <div class="preview-group">
+          <span id="pageInfoBadge" style="font-size:12px;font-weight:600;color:#334155;">1 trang</span>
+          <label style="font-size:12px;color:#64748b;">Thu phóng:</label>
+          <input type="range" id="zoomRange" min="55" max="125" step="5" value="85" style="width:86px" />
+          <span id="zoomVal" style="font-size:12px;font-family:Consolas,monospace;min-width:36px;">85%</span>
+        </div>
+      </div>
+
+      <div class="xml-scan-bar" id="xmlScanBanner"></div>
+      <div class="preview-stage" id="previewStage" title="Có thể kéo thả file .XML hóa đơn thật vào đây để xem thử">
+        <div class="iframe-shell" id="iframeShell">
+          <iframe id="previewFrame" title="Xem trước hóa đơn XSLT"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal xem mã XSLT -->
+  <div class="modal-backdrop" id="codeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Mã nguồn XSLT 1.0 xuất ra (chuẩn VNPT TT78 / NĐ70)</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" id="btnCopyCode">Sao chép mã</button>
+          <button class="btn btn-primary btn-sm" id="btnCloseModal">Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <textarea id="xsltCodeArea" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kho mẫu khách hàng đã lưu trên trình duyệt -->
+  <div class="modal-backdrop" id="savedModal">
+    <div class="modal modal-sm" style="width:min(640px,94vw);">
+      <div class="modal-head">
+        <strong>Kho mẫu khách hàng đã lưu trên máy</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary btn-sm" id="btnSaveCurrentToLibrary">+ Lưu mẫu hiện tại</button>
+          <button class="btn btn-outline btn-sm" id="btnCloseSavedModal">Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body" style="flex-direction:column;gap:10px;overflow-y:auto;">
+        <input type="text" id="savedSearchInput" placeholder="Tìm theo tên mẫu, MST hoặc tên công ty..." style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;" />
+        <div class="saved-list" id="savedListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal kiểm tra tiền xuất chuẩn Thuế & VNPT -->
+  <div class="modal-backdrop" id="preflightModal">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <strong>Kiểm tra chuẩn Thuế &amp; Cổng VNPT trước khi xuất</strong>
+        <button class="btn btn-primary btn-sm" id="btnClosePreflight">Đóng</button>
+      </div>
+      <div class="modal-body" style="overflow-y:auto;">
+        <ul class="check-list" id="preflightList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/presets.js"></script>
+  <script src="js/sample-xml.js"></script>
+  <script src="js/xslt-compiler.js"></script>
+  <script src="js/preview-renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
