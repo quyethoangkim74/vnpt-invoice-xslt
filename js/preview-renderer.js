@@ -120,9 +120,13 @@ window.VNPTStudio = window.VNPTStudio || {};
   function extractFromCompiledXslt(xsltStr) {
     var styleMatch = xsltStr.match(/<style[^>]*>[\s\S]*?<\/style>/i);
     var cdataMatch = xsltStr.match(/<!\[CDATA\[([\s\S]*?)\]\]>/);
+    var scriptBody = cdataMatch ? cdataMatch[1] : '';
+    if (scriptBody && !/^\s*<script[\s>]/i.test(scriptBody)) {
+      scriptBody = '<script type="text/javascript">\n' + scriptBody + '\n</script>';
+    }
     return {
       styleTag: styleMatch ? styleMatch[0] : '',
-      paginationScript: cdataMatch ? cdataMatch[1] : ''
+      paginationScript: scriptBody
     };
   }
 
@@ -212,6 +216,10 @@ window.VNPTStudio = window.VNPTStudio || {};
     var nmuaSigNode = findChild(dscks, 'NMua');
     var nmuaHasSig = nmuaSigNode && (nmuaSigNode.textContent || '').trim() !== '';
     var nmuaSignTime = getDeepText(nmuaSigNode, 'SigningTime');
+    var cqtSigNode = findChild(dscks, 'CQT');
+    var cqtHasSig = cqtSigNode && (cqtSigNode.textContent || '').trim() !== '';
+    var cqtSignBy = getDeepText(cqtSigNode, 'X509SubjectName');
+    var cqtSignTime = getDeepText(cqtSigNode, 'SigningTime');
 
     var dateHtml = '<div class="BTN-arising-date">';
     if (nlap && nlap.substring(0, 4) !== '1957') {
@@ -698,6 +706,10 @@ window.VNPTStudio = window.VNPTStudio || {};
       }
     }
 
+    var cqtSigHtml = cqtHasSig
+      ? '<div class="BTN-sig-box" style="' + sigStyle + '"><p style="margin:1px;font-size:' + sigFontPx + 'px;">' + escHtml(imgText || 'Signature Valid') + '</p><p style="margin:1px;font-size:' + sigFontPx + 'px;">Ký bởi: ' + escHtml(cqtSignBy || 'Cơ quan Thuế') + (cqtSignTime ? ('<br />Ký ngày: ' + escHtml(fmtSignDate(cqtSignTime))) : '') + '</p></div>'
+      : '&nbsp;';
+
     var sigSectionHtml = '';
     if (paper.isThermal) {
       sigSectionHtml = '<div class="BTN-signature BTN-sig-k80"><div class="BTN-title">' + lbl('Người bán hàng', 'Seller', b) + '</div><div class="BTN-text">' + sellerSigHtml + '</div></div>';
@@ -707,6 +719,12 @@ window.VNPTStudio = window.VNPTStudio || {};
         + '<div class="BTN-pxk-col"><div class="BTN-title">' + lbl('Người vận chuyển', 'Carrier', b) + '</div><div class="BTN-description">(Ký, ghi rõ họ tên)</div><div class="BTN-text">&nbsp;</div></div>'
         + '<div class="BTN-pxk-col"><div class="BTN-title">' + lbl('Thủ kho nhập', 'Receiver', b) + '</div><div class="BTN-description">(Ký, ghi rõ họ tên)</div><div class="BTN-text">&nbsp;</div></div>'
         + '<div class="BTN-pxk-col BTN-pxk-seller"><div class="BTN-title">' + lbl('Thủ kho xuất / Người xuất', 'Issuer', b) + '</div><div class="BTN-description">(Ký, ghi rõ họ tên)</div><div class="BTN-text">' + sellerSigHtml + '</div></div>'
+        + '</div>';
+    } else if (invMeta.isTsc) {
+      sigSectionHtml = '<div class="BTN-signature BTN-has-note-einvoice">'
+        + '<div class="BTN-signature-buyer"><div class="BTN-title">' + lbl('Người mua tài sản', 'Asset buyer', b) + '</div><div class="BTN-description">(Ký, ghi rõ họ tên)' + (b ? ' <span class="BTN-en">(Sign, fullname)</span>' : '') + '</div><div class="BTN-text">' + buyerSigHtml + '</div></div>'
+        + '<div class="BTN-note-einvoice-container"><div class="BTN-title">' + lbl('Cơ quan thuế', 'Tax authority', b) + '</div><div class="BTN-description">' + (cqtHasSig ? '(Chữ ký số CQT)' : '&nbsp;') + '</div><div class="BTN-text">' + (cqtHasSig ? cqtSigHtml : convertHtml) + '</div></div>'
+        + '<div class="BTN-signature-seller"><div class="BTN-title">' + lbl('Đơn vị bán tài sản nhà nước', 'Public asset seller', b) + '</div><div class="BTN-description">(Ký, đóng dấu, ghi rõ họ tên)' + (b ? ' <span class="BTN-en">(Sign, stamp, fullname)</span>' : '') + '</div><div class="BTN-text">' + sellerSigHtml + '</div></div>'
         + '</div>';
     } else {
       sigSectionHtml = '<div class="BTN-signature BTN-has-note-einvoice">'

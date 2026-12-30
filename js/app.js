@@ -853,12 +853,21 @@
 
       var htmlOut = '';
       if (typeof window.XSLTProcessor !== 'undefined') {
-        var proc = new XSLTProcessor();
-        proc.importStylesheet(xsltDoc);
-        var resultDoc = proc.transformToDocument(xmlDoc);
-        if (!resultDoc) throw new Error('XSLTProcessor không thể biến đổi XML.');
-        htmlOut = new XMLSerializer().serializeToString(resultDoc);
-      } else {
+        try {
+          var proc = new XSLTProcessor();
+          proc.importStylesheet(xsltDoc);
+          var resultDoc = proc.transformToDocument(xmlDoc);
+          if (resultDoc && !resultDoc.querySelector('parsererror')) {
+            var serialized = new XMLSerializer().serializeToString(resultDoc);
+            if (serialized && serialized.indexOf('<parsererror') < 0 && serialized.indexOf('//&lt;![CDATA[') < 0) {
+              htmlOut = serialized;
+            }
+          }
+        } catch (xsltRuntimeErr) {
+          htmlOut = '';
+        }
+      }
+      if (!htmlOut) {
         htmlOut = ns.renderPreviewHtml(state, xmlDoc, lastCompiledXslt);
       }
 
