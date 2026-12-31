@@ -904,7 +904,8 @@
       var padFrame = paper.isThermal ? 12 : 16;
       var previewInject = '<style>'
         + 'html { background: transparent; }'
-        + 'body { background: transparent !important; padding: 6px 14px 24px 14px !important; width: auto !important; }'
+        + 'body { background: transparent !important; margin: 0 !important; padding: 6px 14px 24px 14px !important; width: auto !important; }'
+        + '#printView { width: auto !important; background: transparent !important; }'
         + '.BTN-VATTEMP { background: #fff !important; box-shadow: 0 6px 24px rgba(15,23,42,0.22); padding: ' + padFrame + 'px !important; width: ' + (paper.widthPx + padFrame * 2) + 'px !important; margin: 0 auto 22px auto !important; }'
         + '@media print { body { padding: 0 !important; } .BTN-VATTEMP { box-shadow: none !important; padding: 0 !important; width: ' + paper.widthPx + 'px !important; margin: 0 auto !important; } }'
         + '</style>';
