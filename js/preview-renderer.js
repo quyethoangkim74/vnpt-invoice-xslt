@@ -488,7 +488,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       var pct = (i === colInfo.cols.length - 1) ? (100 - pctSum).toFixed(3) : (col.w * 100 / colInfo.innerWidth).toFixed(3);
       pctSum += parseFloat(pct);
       itemColgroup += '<col style="width:' + pct + '%;" />';
-      titleTds += '<td><div>' + lblBr(col.vi, col.en, b) + '</div></td>';
+      titleTds += '<td' + (col.key === 'stt' ? ' class="BTN-col-stt"' : '') + '><div>' + lblBr(col.vi, col.en, b) + '</div></td>';
       indexTds += '<td><div>' + escHtml(col.idx) + '</div></td>';
     }
     itemColgroup += '</colgroup>';
@@ -823,6 +823,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '<thead class="BTN-outer-thead"><tr class="BTN-outer-brand-row"><td class="BTN-outer-brand-cell">' + brandHtml + '</td></tr><tr class="BTN-outer-top-row"><td class="BTN-outer-top-cell">&nbsp;</td></tr></thead>'
       + '<tfoot class="BTN-outer-tfoot"><tr class="BTN-outer-bottom-row"><td class="BTN-outer-bottom-cell">&nbsp;</td></tr></tfoot>'
       + '<tbody class="BTN-outer-tbody"><tr class="BTN-outer-body-row"><td id="BTN-border" class="BTN-VATBound VATBound BTN-outer-body-cell">'
+      + '<div class="BTN-static-wrap" style="position: relative;">'
       + headerHtml
       + buyerHtml
       + '<div class="BTN-statistics statistics BTN-items-section"><div class="BTN-items-wrapper">'
@@ -831,13 +832,14 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '<thead class="BTN-items-thead"><tr class="BTN-title">' + titleTds + '</tr>' + (paper.isThermal ? '' : '<tr class="BTN-title-index">' + indexTds + '</tr>') + '</thead>'
       + '<tbody>' + rowsHtml + '</tbody>'
       + '</table>'
-      + '<div id="BTN-background" class="BTN-statistics-background"></div>'
       + '</div></div>'
       + '<div class="BTN-last-block">'
       + '<div class="BTN-statistics statistics BTN-summary-section"><div>'
       + '<table class="BTN-summary-table" cellpadding="0" cellspacing="0">' + summaryColgroup + '<tbody>' + summaryRows + '</tbody></table>'
       + '</div></div>'
       + footerHtml
+      + '</div>'
+      + '<div id="BTN-background" class="BTN-statistics-background"></div>'
       + '</div>'
       + '</td></tr></tbody></table>'
       + '</div></div>'
