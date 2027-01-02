@@ -9,8 +9,8 @@ window.VNPTStudio.PAPER_SPECS = {
     pageCss: 'A4 portrait',
     marginCss: '5mm 8mm 5mm 8mm',
     widthPx: 830,
-    defaultMaxHeight: 1185,
-    targetFillHeight: 1200,
+    defaultMaxHeight: 1165,
+    targetFillHeight: 1172,
     baseFontPt: 11,
     titleFontPt: 15,
     companyFontPt: 14.5,
@@ -746,6 +746,8 @@ window.VNPTStudio.DEFAULT_CONFIG = {
   watermarkPatternColor: '#0d47a1',
   watermarkOpacity: 0.12,
   watermarkSizePx: 460,
+  watermarkPosY: 54,             // Vị trí dọc hình nền (0% trên cùng -> 100% dưới cùng)
+  watermarkPosX: 50,             // Vị trí ngang hình nền (0% trái -> 100% phải)
   watermarkImageBase64: '',
 
   // Dấu trạng thái hóa đơn (Hóa đơn nháp / chưa phát hành / lỗi)

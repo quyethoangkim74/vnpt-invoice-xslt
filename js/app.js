@@ -323,6 +323,12 @@
     $('watermarkOpacityVal').textContent = Math.round(state.watermarkOpacity * 100) + '%';
     $('watermarkSizePx').value = state.watermarkSizePx;
     $('watermarkSizePxVal').textContent = state.watermarkSizePx + 'px';
+    var wmY = state.watermarkPosY !== undefined ? state.watermarkPosY : 54;
+    var wmX = state.watermarkPosX !== undefined ? state.watermarkPosX : 50;
+    $('watermarkPosY').value = wmY;
+    $('watermarkPosYVal').textContent = wmY + '%';
+    $('watermarkPosX').value = wmX;
+    $('watermarkPosXVal').textContent = wmX + '%';
     $('wmTextControls').style.display = state.watermarkMode === 'text' ? 'block' : 'none';
     $('wmPatternControls').style.display = state.watermarkMode === 'pattern' ? 'block' : 'none';
     $('wmImageControls').style.display = state.watermarkMode === 'image' ? 'block' : 'none';
@@ -537,6 +543,26 @@
     bindCheck('watermarkPatternSyncFrame', 'watermarkPatternSyncFrame');
     bindValue('watermarkOpacity', 'watermarkOpacity', true);
     bindValue('watermarkSizePx', 'watermarkSizePx', true);
+    bindValue('watermarkPosY', 'watermarkPosY', true);
+    bindValue('watermarkPosX', 'watermarkPosX', true);
+    $('btnWmUp').addEventListener('click', function () {
+      var cur = state.watermarkPosY !== undefined ? Number(state.watermarkPosY) : 54;
+      state.watermarkPosY = Math.max(0, cur - 5);
+      syncUiFromState();
+      scheduleRender();
+    });
+    $('btnWmCenter').addEventListener('click', function () {
+      state.watermarkPosY = 54;
+      state.watermarkPosX = 50;
+      syncUiFromState();
+      scheduleRender();
+    });
+    $('btnWmDown').addEventListener('click', function () {
+      var cur = state.watermarkPosY !== undefined ? Number(state.watermarkPosY) : 54;
+      state.watermarkPosY = Math.min(100, cur + 5);
+      syncUiFromState();
+      scheduleRender();
+    });
     bindCheck('showDraftStamp', 'showDraftStamp');
     bindCheck('draftWhenMissingMccqt', 'draftWhenMissingMccqt');
 

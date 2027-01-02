@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VNPT E-Invoice XSLT Studio — Thiết kế mẫu hóa đơn chuẩn Thuế</title>
-  <link rel="stylesheet" href="css/studio.css?v=20261231a" />
+  <link rel="stylesheet" href="css/studio.css?v=20270102a" />
 </head>
 <body>
   <header class="topbar">
@@ -405,6 +405,28 @@
                   <span class="range-val" id="watermarkSizePxVal">460px</span>
                 </div>
               </div>
+              <div class="field">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                  <label class="lbl" style="margin:0;">Vị trí nền dọc (Lên ↔ Xuống)</label>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="dnd-btn" id="btnWmUp" title="Đẩy hình nền lên trên">▲ Lên</button>
+                    <button type="button" class="dnd-btn" id="btnWmCenter" title="Đưa về chính giữa (54%)">◎ Giữa</button>
+                    <button type="button" class="dnd-btn" id="btnWmDown" title="Đẩy hình nền xuống dưới">▼ Xuống</button>
+                  </div>
+                </div>
+                <div class="range-row">
+                  <input type="range" id="watermarkPosY" min="0" max="100" step="1" />
+                  <span class="range-val" id="watermarkPosYVal">54%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="lbl">Vị trí nền ngang (Trái ↔ Phải)</label>
+                <div class="range-row">
+                  <input type="range" id="watermarkPosX" min="0" max="100" step="1" />
+                  <span class="range-val" id="watermarkPosXVal">50%</span>
+                </div>
+                <div class="hint">Hình nền phủ toàn khung hóa đơn, tự hòa trộn nên không bị tiêu đề bảng che hay cắt mất viền.</div>
+              </div>
             </div>
           </div>
 
@@ -744,10 +766,10 @@
     </div>
   </div>
 
-  <script src="js/presets.js?v=20261231a"></script>
-  <script src="js/sample-xml.js?v=20261231a"></script>
-  <script src="js/xslt-compiler.js?v=20261231a"></script>
-  <script src="js/preview-renderer.js?v=20261231a"></script>
-  <script src="js/app.js?v=20261231a"></script>
+  <script src="js/presets.js?v=20270102a"></script>
+  <script src="js/sample-xml.js?v=20270102a"></script>
+  <script src="js/xslt-compiler.js?v=20270102a"></script>
+  <script src="js/preview-renderer.js?v=20270102a"></script>
+  <script src="js/app.js?v=20270102a"></script>
 </body>
 </html>

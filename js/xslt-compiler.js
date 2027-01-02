@@ -1159,6 +1159,12 @@ window.VNPTStudio = window.VNPTStudio || {};
     }
     var wmOpacity = Math.max(0.03, Math.min(0.6, parseFloat(cfg.watermarkOpacity) || 0.14));
     var wmSize = Math.max(120, Math.min(760, parseInt(cfg.watermarkSizePx, 10) || 460));
+    var wmPosX = parseInt(cfg.watermarkPosX, 10);
+    if (isNaN(wmPosX)) wmPosX = 50;
+    wmPosX = Math.max(0, Math.min(100, wmPosX));
+    var wmPosY = parseInt(cfg.watermarkPosY, 10);
+    if (isNaN(wmPosY)) wmPosY = 54;
+    wmPosY = Math.max(0, Math.min(100, wmPosY));
 
     // Colgroup & Header bảng hàng hóa
     var itemColgroup = '<colgroup>\n';
@@ -1519,16 +1525,17 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '          }\n'
       + '        }\n'
       + '      }\n'
-      + '      var bgDiv = document.createElement("div");\n'
-      + '      if (p === 0) bgDiv.id = "BTN-background";\n'
-      + '      bgDiv.className = "BTN-statistics-background";\n'
-      + '      statsInner.appendChild(bgDiv);\n'
       + '      statsDiv.appendChild(statsInner);\n'
       + '      boundDiv.appendChild(statsDiv);\n'
       + '      if (pd.hasFooter) {\n'
       + '        var footerEl = lastBlock.querySelector(".BTN-footer");\n'
       + '        if (footerEl) boundDiv.appendChild(footerEl);\n'
       + '      }\n'
+      + '      var bgDiv = document.createElement("div");\n'
+      + '      if (p === 0) bgDiv.id = "BTN-background";\n'
+      + '      bgDiv.className = "BTN-statistics-background";\n'
+      + '      boundDiv.style.position = "relative";\n'
+      + '      boundDiv.appendChild(bgDiv);\n'
       + '      if (!isThermal && fillFullPage) {\n'
       + '        boundDiv.style.minHeight = Math.max(0, targetFillH - brandH - (totalPages > 1 ? 18 : 14)) + "px";\n'
       + '      }\n'
@@ -1629,11 +1636,11 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-header-k80 .BTN-title { font-size: ' + titleFontPt + 'pt; font-weight: bold; text-transform: uppercase; color: ' + primaryColor + '; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-header-k80 .BTN-k80-serial { margin-top: 3px; font-size: 8.5pt; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-header-k80 .BTN-invoice-no { color: ' + invoiceNoColor + '; }\n'
-      + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo { float: left; width: 22%; min-height: ' + logoMinH + 'px; background-position: center; background-repeat: no-repeat; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo { float: left; width: 22%; min-height: ' + Math.max(logoMinH, logoH) + 'px; background-position: center; background-repeat: no-repeat; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo.BTN-logo-right { float: right; }\n'
-      + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo.BTN-logo-compact { float: left; width: 22%; min-height: ' + Math.min(logoMinH, 62) + 'px; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo.BTN-logo-compact { float: left; width: 22%; min-height: ' + Math.max(Math.min(logoMinH, 62), Math.min(logoH, 100)) + 'px; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo-spacer { float: left; width: 22%; min-height: 1px; }\n'
-      + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo.BTN-logo-center { float: none; width: 100%; min-height: ' + Math.min(logoMinH, 68) + 'px; margin: 0 auto 4px auto; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-header .BTN-logo.BTN-logo-center { float: none; width: 100%; min-height: ' + Math.max(Math.min(logoMinH, 68), Math.min(logoH, 110)) + 'px; margin: 0 auto 4px auto; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-seller { float: right; width: 78%; padding-left: 14px; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-seller.BTN-seller-left { float: left; padding-left: 0; padding-right: 14px; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-seller.BTN-seller-full { float: none; width: 100%; padding-left: 0; }\n'
@@ -1718,7 +1725,7 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-statistics table tr.BTN-amount-word td { height: ' + amtWordH + 'px; padding: 2px 3px; vertical-align: top; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-statistics table tr.BTN-amount-word td .BTN-label { padding-right: 4px; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-statistics table tr.BTN-amount-word td .BTN-text { font-style: italic; font-weight: bold; line-height: 1.4; }\n'
-      + '\t\t\t\t\t.BTN-VATTEMP .BTN-statistics-background { position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: 1; opacity: ' + wmOpacity + '; pointer-events: none; }\n'
+      + '\t\t\t\t\t.BTN-VATTEMP .BTN-statistics-background { position: absolute; top: 16px; bottom: 16px; left: 16px; right: 16px; z-index: 12; opacity: ' + wmOpacity + '; mix-blend-mode: multiply; pointer-events: none; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-last-block { page-break-inside: avoid; break-inside: avoid; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-footer { padding: ' + (paper.isThermal ? '2px 2px 4px 2px' : ('0 10px ' + (paper.compactMode ? '3px' : '6px') + ' 10px')) + '; page-break-inside: avoid; break-inside: avoid; }\n'
       + '\t\t\t\t\t.BTN-VATTEMP .BTN-footer .BTN-signature .BTN-signature-seller, .BTN-VATTEMP .BTN-footer .BTN-signature .BTN-signature-buyer { float: right; width: 32%; text-align: center; }\n'
@@ -1747,11 +1754,11 @@ window.VNPTStudio = window.VNPTStudio || {};
       + '\t\t\t\t\tbackground-image: ' + (cfg.logoBase64 ? 'url(' + cfg.logoBase64 + ')' : 'none') + ' !important;\n'
       + '\t\t\t\t\tbackground-position: center !important;\n'
       + '\t\t\t\t\tbackground-repeat: no-repeat !important;\n'
-      + '\t\t\t\t\tbackground-size: ' + logoW + 'px ' + logoH + 'px !important;\n'
+      + '\t\t\t\t\tbackground-size: contain !important;\n'
       + '\t\t\t\t\t}\n'
       + '\t\t\t\t\t#BTN-background, .BTN-statistics-background {\n'
       + '\t\t\t\t\tbackground-image: ' + (wmUri ? 'url(' + wmUri + ')' : 'none') + ' !important;\n'
-      + '\t\t\t\t\tbackground-position: center center !important;\n'
+      + '\t\t\t\t\tbackground-position: ' + wmPosX + '% ' + wmPosY + '% !important;\n'
       + '\t\t\t\t\tbackground-repeat: no-repeat !important;\n'
       + '\t\t\t\t\tbackground-size: ' + wmSize + 'px auto !important;\n'
       + '\t\t\t\t\t}\n'
